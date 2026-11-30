@@ -1,163 +1,428 @@
-const SHEET_DATA = 'DataGPS';
-const SHEET_LOG = 'RiwayatHapusGPS';
+const ADMIN_PIN = "Tahura*1028";
+const DEFAULT_TEACHER_PASS = "SDI1028";
+const TZ_NAME = "Asia/Makassar";
 
-function getDataSheet() {
+const STAFF_14 = [
+  "Naily Magfiroh, S.Pd., Gr.",
+  "Gesit Muji Rahayu, S.S., Gr.",
+  "Siti Ubaidah, S.Pd.I., Gr.",
+  "Hamidah, S.Pd., Gr.",
+  "Mariah Olfah, S.Pd., Gr.",
+  "Fhaizah, S.Pd.",
+  "Ratna Sari, S.Pd., Gr.",
+  "Siti Makiah, S.Pd.",
+  "Nur Ishmah, S.Pd.",
+  "Rabiatul Adawiah, S.Pd.",
+  "Yuliana Hidayati, S.E.",
+  "Halimatus Sa'diah, S.Pd.",
+  "Siti Mariam, S.Pd., Gr.",
+  "Alpisah, S.Pd."
+];
+
+function doGet(e) {
+  return HtmlService.createHtmlOutputFromFile("index")
+    .setTitle("Daftar Hadir Pendidik & Tendik - SDI Hidayatullah Taman Hudaya")
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+    .addMetaTag("viewport", "width=device-width, initial-scale=1");
+}
+
+function getSheets_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(SHEET_DATA);
-  if (!sheet) {
-    sheet = ss.insertSheet(SHEET_DATA);
-    sheet.appendRow(['ID', 'Keterangan', 'Latitude', 'Longitude', 'Status GPS', 'Diperbarui']);
-  }
-  return sheet;
-}
 
-function getLogSheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(SHEET_LOG);
-  if (!sheet) {
-    sheet = ss.insertSheet(SHEET_LOG);
-    sheet.appendRow(['Waktu Hapus', 'ID', 'Keterangan', 'Lat Lama', 'Lng Lama', 'Catatan']);
-  }
-  return sheet;
-}
-
-function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('Status Setelah GPS Dihapus')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-}
-
-function getDashboardData() {
-  const dataSheet = getDataSheet();
-  const logSheet = getLogSheet();
-
-  const lastDataRow = dataSheet.getLastRow();
-  const items = lastDataRow > 1
-    ? dataSheet.getRange(2, 1, lastDataRow - 1, 6).getValues().map(function(row, idx) {
-        return {
-          rowNumber: idx + 2,
-          id: row[0],
-          keterangan: row[1],
-          latitude: row[2],
-          longitude: row[3],
-          statusGps: row[4] || (row[2] !== '' && row[3] !== '' ? 'Aktif' : 'Dihapus'),
-          updatedAt: row[5] ? String(row[5]) : '-'
-        };
-      })
-    : [];
-
-  const lastLogRow = logSheet.getLastRow();
-  const logs = lastLogRow > 1
-    ? logSheet.getRange(2, 1, lastLogRow - 1, 6).getValues().reverse().map(function(row) {
-        return {
-          deletedAt: row[0] ? String(row[0]) : '-',
-          id: row[1],
-          keterangan: row[2],
-          oldLat: row[3],
-          oldLng: row[4],
-          note: row[5]
-        };
-      })
-    : [];
-
-  return { items: items, logs: logs };
-}
-
-// Hapus GPS pada satu baris + catat ke riwayat penghapusan
-function hapusGpsBaris(rowNumber) {
-  const sheet = getDataSheet();
-  const logSheet = getLogSheet();
-  const lastRow = sheet.getLastRow();
-
-  if (rowNumber < 2 || rowNumber > lastRow) {
-    return { success: false, message: 'Baris tidak ditemukan.' };
+  let hadirSheet = ss.getSheetByName("Absensi");
+  if (!hadirSheet) {
+    hadirSheet = ss.insertSheet("Absensi");
+    hadirSheet.appendRow([
+      "Tanggal",
+      "Hari",
+      "Nama Guru / Tendik",
+      "Jabatan",
+      "Jam Datang",
+      "Jam Pulang",
+      "Status",
+      "Keterangan",
+      "Diperbarui"
+    ]);
+    hadirSheet.setFrozenRows(1);
   }
 
-  const rowVals = sheet.getRange(rowNumber, 1, 1, 6).getValues()[0];
-  const id = rowVals[0];
-  const ket = rowVals[1];
-  const oldLat = rowVals[2];
-  const oldLng = rowVals[3];
-
-  if (oldLat === '' && oldLng === '') {
-    return { success: false, message: 'GPS pada baris ini memang sudah dihapus.' };
+  let authSheet = ss.getSheetByName("Akun_Guru");
+  if (!authSheet) {
+    authSheet = ss.insertSheet("Akun_Guru");
+    authSheet.appendRow(["Nama Resmi", "Password"]);
+    STAFF_14.forEach(name => authSheet.appendRow([name, DEFAULT_TEACHER_PASS]));
+    authSheet.setFrozenRows(1);
+  } else if (authSheet.getLastRow() <= 1) {
+    STAFF_14.forEach(name => authSheet.appendRow([name, DEFAULT_TEACHER_PASS]));
   }
 
-  const now = new Date().toLocaleString('id-ID');
+  let cfgSheet = ss.getSheetByName("Pengaturan");
+  if (!cfgSheet) {
+    cfgSheet = ss.insertSheet("Pengaturan");
+    cfgSheet.appendRow(["Kunci", "Nilai"]);
+    cfgSheet.appendRow(["schoolName", "SDI HIDAYATULLAH TAMAN HUDAYA"]);
+    cfgSheet.appendRow(["schoolAddr", "Jl. P. Hidayatullah Keraton Martapura • Kab. Banjar, Kalimantan Selatan"]);
+    cfgSheet.appendRow(["principalName", "Kepala SDI Hidayatullah Taman Hudaya"]);
+    cfgSheet.setFrozenRows(1);
+  }
 
-  // Catat koordinat lama sebelum dihapus
-  logSheet.appendRow([now, id, ket, oldLat, oldLng, 'Hapus per baris (Baris ' + rowNumber + ')']);
+  return { ss, hadirSheet, authSheet, cfgSheet };
+}
 
-  // Kosongkan kolom Latitude (kolom 3) & Longitude (kolom 4), perbarui status & waktu
-  sheet.getRange(rowNumber, 3, 1, 2).clearContent();
-  sheet.getRange(rowNumber, 5).setValue('Dihapus');
-  sheet.getRange(rowNumber, 6).setValue(now);
+function normalizeNameKey_(str) {
+  return String(str || "")
+    .toLowerCase()
+    .replace(/[\u2018\u2019`\u00b4']/g, "")
+    .replace(/[^a-z0-9]/g, "");
+}
+
+function resolveOfficialStaffName_(inputName) {
+  const raw = String(inputName || "").trim();
+  if (!raw) return "";
+  const fullKey = normalizeNameKey_(raw);
+  const baseKey = normalizeNameKey_(raw.split(",")[0]);
+  if (!baseKey) return "";
+
+  const match = STAFF_14.find(item => {
+    const itemFull = normalizeNameKey_(item);
+    const itemBase = normalizeNameKey_(item.split(",")[0]);
+    return fullKey === itemFull || baseKey === itemBase || itemFull.startsWith(baseKey) || fullKey.startsWith(itemBase);
+  });
+  return match || "";
+}
+
+function getTeacherPasswordMap_() {
+  const { authSheet } = getSheets_();
+  const map = {};
+  STAFF_14.forEach(n => {
+    map[normalizeNameKey_(n)] = DEFAULT_TEACHER_PASS;
+  });
+
+  const lastRow = authSheet.getLastRow();
+  if (lastRow >= 2) {
+    const vals = authSheet.getRange(2, 1, lastRow - 1, 2).getValues();
+    vals.forEach(r => {
+      const n = String(r[0] || "").trim();
+      const pw = String(r[1] || "").trim();
+      if (n) {
+        map[normalizeNameKey_(n)] = pw || DEFAULT_TEACHER_PASS;
+      }
+    });
+  }
+  return map;
+}
+
+function getSettingsMap_() {
+  const { cfgSheet } = getSheets_();
+  const settings = {
+    schoolName: "SDI HIDAYATULLAH TAMAN HUDAYA",
+    schoolAddr: "Jl. P. Hidayatullah Keraton Martapura • Kab. Banjar, Kalimantan Selatan",
+    principalName: "Kepala SDI Hidayatullah Taman Hudaya"
+  };
+  const lastRow = cfgSheet.getLastRow();
+  if (lastRow >= 2) {
+    const vals = cfgSheet.getRange(2, 1, lastRow - 1, 2).getValues();
+    vals.forEach(r => {
+      const k = String(r[0] || "").trim();
+      if (k && Object.prototype.hasOwnProperty.call(settings, k)) {
+        settings[k] = String(r[1] || "");
+      }
+    });
+  }
+  return settings;
+}
+
+function formatCellDate_(val) {
+  if (!val) return "";
+  if (Object.prototype.toString.call(val) === "[object Date]" && !isNaN(val.getTime())) {
+    return Utilities.formatDate(val, TZ_NAME, "yyyy-MM-dd");
+  }
+  const s = String(val).trim();
+  const m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+  return m ? m[1] : s;
+}
+
+function formatCellTime_(val) {
+  if (!val) return "";
+  if (Object.prototype.toString.call(val) === "[object Date]" && !isNaN(val.getTime())) {
+    return Utilities.formatDate(val, TZ_NAME, "HH:mm");
+  }
+  const s = String(val).trim();
+  const m = s.match(/^(\d{1,2}:\d{2})/);
+  if (!m) return s;
+  const parts = m[1].split(":");
+  return parts[0].padStart(2, "0") + ":" + parts[1];
+}
+
+function getDayNameIndo_(dateStr) {
+  const parts = String(dateStr || "").split("-");
+  if (parts.length !== 3) return "";
+  const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 12, 0, 0);
+  const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  return days[dt.getDay()] || "";
+}
+
+function getAllAttendanceRows_() {
+  const { hadirSheet } = getSheets_();
+  const lastRow = hadirSheet.getLastRow();
+  if (lastRow < 2) return [];
+  const rows = hadirSheet.getRange(2, 1, lastRow - 1, 9).getValues();
+  const list = [];
+  for (let i = 0; i < rows.length; i++) {
+    const tgl = formatCellDate_(rows[i][0]);
+    const nama = String(rows[i][2] || "").trim();
+    if (!tgl || !nama) continue;
+    list.push({
+      rowNumber: i + 2,
+      dateKey: tgl,
+      dayName: String(rows[i][1] || "").trim() || getDayNameIndo_(tgl),
+      name: nama,
+      role: String(rows[i][3] || "").trim(),
+      timeIn: formatCellTime_(rows[i][4]),
+      timeOut: formatCellTime_(rows[i][5]),
+      status: String(rows[i][6] || "Hadir").trim(),
+      note: String(rows[i][7] || "").trim(),
+      updatedAt: String(rows[i][8] || "").trim()
+    });
+  }
+  return list;
+}
+
+function apiLogin(payload) {
+  const mode = (payload && payload.mode) || "guru";
+  const pass = String((payload && payload.password) || "").trim();
+
+  if (mode === "admin") {
+    if (pass !== ADMIN_PIN) {
+      return { ok: false, message: "Password Admin salah." };
+    }
+    return {
+      ok: true,
+      role: "admin",
+      name: "Admin",
+      staffList: STAFF_14,
+      settings: getSettingsMap_(),
+      records: getAllAttendanceRows_()
+    };
+  }
+
+  const officialName = resolveOfficialStaffName_(payload && payload.name);
+  if (!officialName) {
+    return { ok: false, message: "Nama tidak terdaftar dalam 14 pendidik & tendik." };
+  }
+
+  const pwMap = getTeacherPasswordMap_();
+  const expectedPw = pwMap[normalizeNameKey_(officialName)] || DEFAULT_TEACHER_PASS;
+  if (pass.toLowerCase().replace(/\s+/g, "") !== expectedPw.toLowerCase().replace(/\s+/g, "")) {
+    return { ok: false, message: "Password guru salah." };
+  }
 
   return {
-    success: true,
-    message: 'GPS untuk "' + ket + '" telah dihapus pada ' + now + '.'
+    ok: true,
+    role: "guru",
+    name: officialName,
+    staffList: STAFF_14,
+    settings: getSettingsMap_(),
+    records: getAllAttendanceRows_()
   };
 }
 
-// Hapus seluruh GPS pada semua baris + catat ke riwayat
-function hapusSemuaGps() {
-  const sheet = getDataSheet();
-  const logSheet = getLogSheet();
-  const lastRow = sheet.getLastRow();
-
-  if (lastRow <= 1) {
-    return { success: false, message: 'Tidak ada data untuk diproses.' };
+function apiChangeTeacherPassword(payload) {
+  const officialName = resolveOfficialStaffName_(payload && payload.name);
+  if (!officialName) {
+    return { ok: false, message: "Nama guru/tendik tidak ditemukan." };
+  }
+  const oldPw = String((payload && payload.oldPassword) || "").trim();
+  const newPw = String((payload && payload.newPassword) || "").trim();
+  if (newPw.length < 4) {
+    return { ok: false, message: "Password baru minimal 4 karakter." };
   }
 
-  const allRows = sheet.getRange(2, 1, lastRow - 1, 6).getValues();
-  const now = new Date().toLocaleString('id-ID');
-  let jumlahTerhapus = 0;
+  const pwMap = getTeacherPasswordMap_();
+  const currentPw = pwMap[normalizeNameKey_(officialName)] || DEFAULT_TEACHER_PASS;
+  if (oldPw.toLowerCase().replace(/\s+/g, "") !== currentPw.toLowerCase().replace(/\s+/g, "")) {
+    return { ok: false, message: "Password lama salah." };
+  }
 
-  for (let i = 0; i < allRows.length; i++) {
-    const r = allRows[i];
-    if (r[2] !== '' || r[3] !== '') {
-      logSheet.appendRow([now, r[0], r[1], r[2], r[3], 'Hapus massal (Baris ' + (i + 2) + ')']);
-      jumlahTerhapus++;
+  const { authSheet } = getSheets_();
+  const lastRow = authSheet.getLastRow();
+  let foundRow = -1;
+  if (lastRow >= 2) {
+    const names = authSheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (let i = 0; i < names.length; i++) {
+      if (normalizeNameKey_(names[i][0]) === normalizeNameKey_(officialName)) {
+        foundRow = i + 2;
+        break;
+      }
     }
   }
+  if (foundRow > 0) {
+    authSheet.getRange(foundRow, 2).setValue(newPw);
+  } else {
+    authSheet.appendRow([officialName, newPw]);
+  }
+  return { ok: true, message: "Password berhasil diperbarui." };
+}
 
-  sheet.getRange(2, 3, lastRow - 1, 2).clearContent();
-  sheet.getRange(2, 5, lastRow - 1, 1).setValue('Dihapus');
-  sheet.getRange(2, 6, lastRow - 1, 1).setValue(now);
-
+function apiGetDashboardData(payload) {
+  const isAdmin = payload && payload.role === "admin" && String(payload.adminPin || "") === ADMIN_PIN;
   return {
-    success: true,
-    message: jumlahTerhapus + ' data GPS dihapus pada ' + now + '.'
+    ok: true,
+    isAdmin: isAdmin,
+    staffList: STAFF_14,
+    settings: getSettingsMap_(),
+    records: getAllAttendanceRows_()
   };
 }
 
-// Pulihkan koordinat GPS pada baris tertentu dari riwayat terakhir
-function pulihkanGpsBaris(rowNumber) {
-  const sheet = getDataSheet();
-  const logSheet = getLogSheet();
-  const lastRow = sheet.getLastRow();
-
-  if (rowNumber < 2 || rowNumber > lastRow) {
-    return { success: false, message: 'Baris tidak valid.' };
-  }
-
-  const targetId = sheet.getRange(rowNumber, 1).getValue();
-  const lastLogRow = logSheet.getLastRow();
-  if (lastLogRow <= 1) {
-    return { success: false, message: 'Riwayat GPS kosong.' };
-  }
-
-  const logs = logSheet.getRange(2, 1, lastLogRow - 1, 6).getValues();
-  for (let i = logs.length - 1; i >= 0; i--) {
-    if (logs[i][1] === targetId && logs[i][3] !== '' && logs[i][4] !== '') {
-      const now = new Date().toLocaleString('id-ID');
-      sheet.getRange(rowNumber, 3).setValue(logs[i][3]);
-      sheet.getRange(rowNumber, 4).setValue(logs[i][4]);
-      sheet.getRange(rowNumber, 5).setValue('Dipulihkan');
-      sheet.getRange(rowNumber, 6).setValue(now);
-      return { success: true, message: 'GPS untuk ID ' + targetId + ' berhasil dipulihkan.' };
+function apiRecordAttendance(payload) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const officialName = resolveOfficialStaffName_(payload && payload.name);
+    if (!officialName) {
+      return { ok: false, message: "Nama pendidik/tendik tidak valid." };
     }
-  }
 
-  return { success: false, message: 'Koordinat lama tidak ditemukan di riwayat.' };
+    const now = new Date();
+    const todayKey = Utilities.formatDate(now, TZ_NAME, "yyyy-MM-dd");
+    const nowTime = Utilities.formatDate(now, TZ_NAME, "HH:mm");
+    const stampStr = Utilities.formatDate(now, TZ_NAME, "yyyy-MM-dd HH:mm:ss");
+
+    const isAdmin = payload && payload.role === "admin" && String(payload.adminPin || "") === ADMIN_PIN;
+    const dateKey = isAdmin && payload.dateKey ? formatCellDate_(payload.dateKey) : todayKey;
+    const dayName = getDayNameIndo_(dateKey);
+    const roleTitle = String((payload && payload.roleTitle) || "Pendidik / Tendik").trim();
+    const status = String((payload && payload.status) || "Hadir").trim();
+    const note = String((payload && payload.note) || "").trim();
+
+    const { hadirSheet } = getSheets_();
+    const lastRow = hadirSheet.getLastRow();
+    let targetRow = -1;
+    let existing = {
+      timeIn: "",
+      timeOut: "",
+      status: "Hadir",
+      note: ""
+    };
+
+    if (lastRow >= 2) {
+      const rows = hadirSheet.getRange(2, 1, lastRow - 1, 9).getValues();
+      for (let i = 0; i < rows.length; i++) {
+        const rDate = formatCellDate_(rows[i][0]);
+        const rName = String(rows[i][2] || "").trim();
+        if (rDate === dateKey && normalizeNameKey_(rName) === normalizeNameKey_(officialName)) {
+          targetRow = i + 2;
+          existing = {
+            timeIn: formatCellTime_(rows[i][4]),
+            timeOut: formatCellTime_(rows[i][5]),
+            status: String(rows[i][6] || "Hadir").trim(),
+            note: String(rows[i][7] || "").trim()
+          };
+          break;
+        }
+      }
+    }
+
+    let finalTimeIn = existing.timeIn;
+    let finalTimeOut = existing.timeOut;
+    let autoAction = "dicatat";
+
+    if (isAdmin && (payload.timeIn !== undefined || payload.timeOut !== undefined)) {
+      finalTimeIn = payload.timeIn !== undefined ? formatCellTime_(payload.timeIn) : existing.timeIn;
+      finalTimeOut = payload.timeOut !== undefined ? formatCellTime_(payload.timeOut) : existing.timeOut;
+      autoAction = "diperbarui oleh Admin";
+    } else if (status === "Hadir") {
+      if (!finalTimeIn) {
+        finalTimeIn = nowTime;
+        autoAction = "Jam Datang otomatis " + nowTime;
+      } else {
+        finalTimeOut = nowTime;
+        autoAction = "Jam Pulang otomatis " + nowTime;
+      }
+    } else {
+      finalTimeIn = "";
+      finalTimeOut = "";
+      autoAction = "Status " + status;
+    }
+
+    const rowValues = [
+      dateKey,
+      dayName,
+      officialName,
+      roleTitle,
+      finalTimeIn,
+      finalTimeOut,
+      status,
+      note,
+      stampStr
+    ];
+
+    if (targetRow > 0) {
+      hadirSheet.getRange(targetRow, 1, 1, 9).setValues([rowValues]);
+    } else {
+      hadirSheet.appendRow(rowValues);
+    }
+
+    return {
+      ok: true,
+      message: officialName + " (" + autoAction + ") berhasil tersimpan.",
+      records: getAllAttendanceRows_()
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function apiDeleteAttendance(payload) {
+  if (!payload || payload.role !== "admin" || String(payload.adminPin || "") !== ADMIN_PIN) {
+    return { ok: false, message: "Hanya Admin yang dapat menghapus data kehadiran." };
+  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const targetName = normalizeNameKey_(payload.name);
+    const targetDate = formatCellDate_(payload.dateKey);
+    const { hadirSheet } = getSheets_();
+    const lastRow = hadirSheet.getLastRow();
+    if (lastRow < 2) return { ok: true, records: [] };
+
+    const rows = hadirSheet.getRange(2, 1, lastRow - 1, 9).getValues();
+    for (let i = rows.length - 1; i >= 0; i--) {
+      const rDate = formatCellDate_(rows[i][0]);
+      const rName = normalizeNameKey_(rows[i][2]);
+      if ((!targetDate || rDate === targetDate) && (!targetName || rName === targetName)) {
+        hadirSheet.deleteRow(i + 2);
+      }
+    }
+    return {
+      ok: true,
+      message: "Data kehadiran berhasil dihapus.",
+      records: getAllAttendanceRows_()
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function apiSaveSettings(payload) {
+  if (!payload || payload.role !== "admin" || String(payload.adminPin || "") !== ADMIN_PIN) {
+    return { ok: false, message: "Hanya Admin yang dapat mengubah pengaturan sekolah." };
+  }
+  const { cfgSheet } = getSheets_();
+  const pairs = [
+    ["schoolName", String(payload.schoolName || "SDI HIDAYATULLAH TAMAN HUDAYA").trim()],
+    ["schoolAddr", String(payload.schoolAddr || "").trim()],
+    ["principalName", String(payload.principalName || "Kepala SDI Hidayatullah Taman Hudaya").trim()]
+  ];
+
+  cfgSheet.clear();
+  cfgSheet.appendRow(["Kunci", "Nilai"]);
+  pairs.forEach(p => cfgSheet.appendRow(p));
+
+  return {
+    ok: true,
+    message: "Pengaturan sekolah berhasil disimpan.",
+    settings: getSettingsMap_()
+  };
 }
