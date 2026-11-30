@@ -3,239 +3,171 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hapus Data GPS</title>
+  <title>Setelah GPS Dihapus</title>
   <style>
     body {
-      font-family: Arial, sans-serif;
-      background: #f4f6f9;
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
       margin: 0;
-      padding: 24px;
-      color: #1f2937;
+      padding: 16px;
     }
-    .container {
+    .box {
       max-width: 860px;
-      margin: 0 auto;
-      background: #ffffff;
+      margin: 0 auto 16px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
       border-radius: 10px;
-      padding: 20px 24px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      padding: 16px;
     }
-    h2 {
-      margin-top: 0;
-    }
-    .form-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    input {
-      padding: 9px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 14px;
-    }
-    input#keterangan { flex: 2; min-width: 180px; }
-    input#lat, input#lng { flex: 1; min-width: 130px; }
-    button {
-      padding: 9px 14px;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 600;
-    }
-    .btn-primary { background: #2563eb; color: #fff; }
-    .btn-secondary { background: #475569; color: #fff; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-danger:hover { background: #b91c1c; }
-    .btn-primary:hover { background: #1d4ed8; }
-    .toolbar {
+    .bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
+      margin-bottom: 12px;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14px;
+    h1, h2 { margin: 0; font-size: 1.05rem; }
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
     }
-    th, td {
-      border-bottom: 1px solid #e2e8f0;
-      padding: 10px 8px;
-      text-align: left;
-    }
-    th {
-      background: #f8fafc;
-      font-weight: 700;
-    }
-    .status {
-      margin-top: 12px;
-      font-size: 13px;
-      color: #0f766e;
-      min-height: 18px;
-    }
+    .btn-gray { background: #e2e8f0; color: #0f172a; }
+    .btn-red { background: #dc2626; color: #fff; }
+    .btn-del { background: #fee2e2; color: #b91c1c; padding: 5px 9px; font-size: 0.78rem; }
+    .btn-res { background: #e0f2fe; color: #0369a1; padding: 5px 9px; font-size: 0.78rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f8fafc; color: #475569; font-size: 0.75rem; }
+    .del { color: #b91c1c; font-weight: 600; }
+    .ok { color: #15803d; font-weight: 600; }
+    .muted { color: #64748b; font-style: italic; }
+    #msg { font-size: 0.82rem; margin-bottom: 10px; color: #0f766e; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h2>Manajemen &amp; Hapus Data GPS</h2>
-
-    <div class="form-row">
-      <input type="text" id="keterangan" placeholder="Keterangan lokasi (mis. Pos 1)" />
-      <input type="text" id="lat" placeholder="Latitude" />
-      <input type="text" id="lng" placeholder="Longitude" />
-      <button type="button" class="btn-secondary" onclick="ambilLokasiSaatIni()">Ambil GPS</button>
-      <button type="button" class="btn-primary" onclick="simpanData()">Simpan</button>
+  <div class="box">
+    <div class="bar">
+      <h1>Status Data Setelah GPS Dihapus</h1>
+      <div>
+        <button type="button" class="btn-gray" onclick="load()">Refresh</button>
+        <button type="button" class="btn-red" onclick="clearAll()">Hapus Semua GPS</button>
+      </div>
     </div>
-
-    <div class="toolbar">
-      <button type="button" class="btn-secondary" onclick="muatData()">Refresh Tabel</button>
-      <button type="button" class="btn-danger" onclick="konfirmasiHapusSemua()">Hapus Semua GPS</button>
-    </div>
-
+    <div id="msg"></div>
     <table>
       <thead>
         <tr>
           <th>ID</th>
           <th>Keterangan</th>
-          <th>Latitude</th>
-          <th>Longitude</th>
-          <th>Status / Waktu</th>
+          <th>Koordinat</th>
+          <th>Status</th>
+          <th>Update</th>
           <th>Aksi</th>
         </tr>
       </thead>
-      <tbody id="tabelBody">
-        <tr><td colspan="6">Memuat data...</td></tr>
+      <tbody id="dataRows">
+        <tr><td colspan="6" class="muted">Memuat...</td></tr>
       </tbody>
     </table>
+  </div>
 
-    <div class="status" id="statusMsg"></div>
+  <div class="box">
+    <h2>Riwayat GPS Dihapus</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Waktu</th>
+          <th>ID</th>
+          <th>Keterangan</th>
+          <th>Koordinat Lama</th>
+        </tr>
+      </thead>
+      <tbody id="logRows">
+        <tr><td colspan="4" class="muted">Belum ada riwayat.</td></tr>
+      </tbody>
+    </table>
   </div>
 
   <script>
-    function setStatus(msg, isError) {
-      const el = document.getElementById('statusMsg');
-      el.style.color = isError ? '#dc2626' : '#0f766e';
-      el.textContent = msg;
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, function(m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+      });
     }
 
-    function ambilLokasiSaatIni() {
-      if (!navigator.geolocation) {
-        setStatus('Browser tidak mendukung GPS / Geolocation.', true);
-        return;
-      }
-      setStatus('Mengambil koordinat GPS...');
-      navigator.geolocation.getCurrentPosition(
-        function(pos) {
-          document.getElementById('lat').value = pos.coords.latitude.toFixed(6);
-          document.getElementById('lng').value = pos.coords.longitude.toFixed(6);
-          setStatus('Koordinat GPS berhasil diambil.');
-        },
-        function(err) {
-          setStatus('Gagal mengambil GPS: ' + err.message, true);
-        }
-      );
+    function setMsg(t) {
+      document.getElementById('msg').textContent = t || '';
     }
 
-    function simpanData() {
-      const ket = document.getElementById('keterangan').value.trim();
-      const lat = document.getElementById('lat').value.trim();
-      const lng = document.getElementById('lng').value.trim();
+    function render(res) {
+      const items = (res && res.items) || [];
+      const logs = (res && res.logs) || [];
+      const dataRows = document.getElementById('dataRows');
+      const logRows = document.getElementById('logRows');
 
-      if (lat === '' || lng === '' || isNaN(Number(lat)) || isNaN(Number(lng))) {
-        setStatus('Masukkan Latitude dan Longitude yang valid.', true);
-        return;
-      }
-
-      setStatus('Menyimpan data...');
-      google.script.run
-        .withSuccessHandler(function(res) {
-          setStatus(res.message, !res.success);
-          document.getElementById('keterangan').value = '';
-          document.getElementById('lat').value = '';
-          document.getElementById('lng').value = '';
-          muatData();
-        })
-        .withFailureHandler(function(err) {
-          setStatus('Error: ' + err.message, true);
-        })
-        .simpanGps(ket, lat, lng);
-    }
-
-    function hapusGps(rowNumber) {
-      if (!confirm('Hapus data GPS pada baris ' + rowNumber + '?')) return;
-      setStatus('Menghapus data GPS...');
-      google.script.run
-        .withSuccessHandler(function(res) {
-          setStatus(res.message, !res.success);
-          muatData();
-        })
-        .withFailureHandler(function(err) {
-          setStatus('Error: ' + err.message, true);
-        })
-        .hapusGpsBaris(rowNumber);
-    }
-
-    function konfirmasiHapusSemua() {
-      if (!confirm('Yakin ingin menghapus SEMUA data GPS di tabel?')) return;
-      setStatus('Menghapus semua data GPS...');
-      google.script.run
-        .withSuccessHandler(function(res) {
-          setStatus(res.message, !res.success);
-          muatData();
-        })
-        .withFailureHandler(function(err) {
-          setStatus('Error: ' + err.message, true);
-        })
-        .hapusSemuaGps();
-    }
-
-    function renderTabel(rows) {
-      const tbody = document.getElementById('tabelBody');
-      if (!rows || rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6">Belum ada data.</td></tr>';
-        return;
+      if (!items.length) {
+        dataRows.innerHTML = '<tr><td colspan="6" class="muted">Kosong</td></tr>';
+      } else {
+        dataRows.innerHTML = items.map(function(r) {
+          const active = r.latitude !== '' && r.longitude !== '';
+          return `
+            <tr>
+              <td>${esc(r.id)}</td>
+              <td>${esc(r.keterangan)}</td>
+              <td>${active ? esc(r.latitude) + ', ' + esc(r.longitude) : '<span class="muted">GPS Dihapus</span>'}</td>
+              <td class="${active ? 'ok' : 'del'}">${esc(active ? 'Aktif' : 'Dihapus')}</td>
+              <td>${esc(r.updatedAt)}</td>
+              <td>${
+                active
+                  ? `<button type="button" class="btn-del" onclick="clearRow(${r.rowNumber})">Hapus GPS</button>`
+                  : `<button type="button" class="btn-res" onclick="restoreRow(${r.rowNumber})">Pulihkan</button>`
+              }</td>
+            </tr>
+          `;
+        }).join('');
       }
 
-      tbody.innerHTML = rows.map(function(r) {
-        const hasGps = r.latitude !== '' && r.longitude !== '';
-        const tombolHapus = hasGps
-          ? '<button type="button" class="btn-danger" onclick="hapusGps(' + r.rowNumber + ')">Hapus GPS</button>'
-          : '<span style="color:#64748b;">Kosong</span>';
-
-        return '<tr>' +
-          '<td>' + escapeHtml(r.id) + '</td>' +
-          '<td>' + escapeHtml(r.keterangan) + '</td>' +
-          '<td>' + (r.latitude !== '' ? escapeHtml(r.latitude) : '-') + '</td>' +
-          '<td>' + (r.longitude !== '' ? escapeHtml(r.longitude) : '-') + '</td>' +
-          '<td>' + escapeHtml(r.updatedAt) + '</td>' +
-          '<td>' + tombolHapus + '</td>' +
-        '</tr>';
-      }).join('');
+      if (!logs.length) {
+        logRows.innerHTML = '<tr><td colspan="4" class="muted">Belum ada riwayat.</td></tr>';
+      } else {
+        logRows.innerHTML = logs.map(function(l) {
+          return `
+            <tr>
+              <td>${esc(l.deletedAt)}</td>
+              <td>${esc(l.id)}</td>
+              <td>${esc(l.keterangan)}</td>
+              <td>${esc(l.oldLat)}, ${esc(l.oldLng)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
     }
 
-    function muatData() {
-      google.script.run
-        .withSuccessHandler(renderTabel)
-        .withFailureHandler(function(err) {
-          setStatus('Gagal memuat data: ' + err.message, true);
-        })
-        .getGpsData();
+    function load() {
+      google.script.run.withSuccessHandler(render).getDashboardData();
     }
 
-    function escapeHtml(val) {
-      return String(val)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function clearRow(row) {
+      if (!confirm('Hapus GPS baris ' + row + '?')) return;
+      google.script.run.withSuccessHandler(function(r) { setMsg(r.message); load(); }).hapusGpsBaris(row);
     }
 
-    window.onload = muatData;
+    function clearAll() {
+      if (!confirm('Hapus semua GPS?')) return;
+      google.script.run.withSuccessHandler(function(r) { setMsg(r.message); load(); }).hapusSemuaGps();
+    }
+
+    function restoreRow(row) {
+      google.script.run.withSuccessHandler(function(r) { setMsg(r.message); load(); }).pulihkanGpsBaris(row);
+    }
+
+    window.addEventListener('DOMContentLoaded', load);
   </script>
 </body>
 </html>
