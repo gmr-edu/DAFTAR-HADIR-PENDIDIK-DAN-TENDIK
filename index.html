@@ -3,171 +3,745 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Setelah GPS Dihapus</title>
+  <title>Daftar Hadir Pendidik & Tendik - SDI Hidayatullah Taman Hudaya</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body {
-      font-family: system-ui, -apple-system, Arial, sans-serif;
-      background: #f8fafc;
-      color: #0f172a;
-      margin: 0;
-      padding: 16px;
+      font-family: 'Inter', sans-serif;
+      background-color: #e0f2fe;
+      background-image:
+        radial-gradient(at 10% 10%, rgba(56, 189, 248, 0.24) 0px, transparent 48%),
+        radial-gradient(at 90% 15%, rgba(37, 99, 235, 0.18) 0px, transparent 48%),
+        radial-gradient(#93c5fd 1.1px, transparent 1.1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
     }
-    .box {
-      max-width: 860px;
-      margin: 0 auto 16px;
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 16px;
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
     }
-    .bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    h1, h2 { margin: 0; font-size: 1.05rem; }
-    button {
-      border: none;
-      border-radius: 6px;
-      padding: 7px 11px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-gray { background: #e2e8f0; color: #0f172a; }
-    .btn-red { background: #dc2626; color: #fff; }
-    .btn-del { background: #fee2e2; color: #b91c1c; padding: 5px 9px; font-size: 0.78rem; }
-    .btn-res { background: #e0f2fe; color: #0369a1; padding: 5px 9px; font-size: 0.78rem; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { padding: 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
-    th { background: #f8fafc; color: #475569; font-size: 0.75rem; }
-    .del { color: #b91c1c; font-weight: 600; }
-    .ok { color: #15803d; font-weight: 600; }
-    .muted { color: #64748b; font-style: italic; }
-    #msg { font-size: 0.82rem; margin-bottom: 10px; color: #0f766e; }
   </style>
 </head>
-<body>
-  <div class="box">
-    <div class="bar">
-      <h1>Status Data Setelah GPS Dihapus</h1>
-      <div>
-        <button type="button" class="btn-gray" onclick="load()">Refresh</button>
-        <button type="button" class="btn-red" onclick="clearAll()">Hapus Semua GPS</button>
-      </div>
-    </div>
-    <div id="msg"></div>
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Keterangan</th>
-          <th>Koordinat</th>
-          <th>Status</th>
-          <th>Update</th>
-          <th>Aksi</th>
-        </tr>
-      </thead>
-      <tbody id="dataRows">
-        <tr><td colspan="6" class="muted">Memuat...</td></tr>
-      </tbody>
-    </table>
+<body class="min-h-screen text-slate-800 pb-12">
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="no-print hidden fixed bottom-5 right-5 z-50 bg-blue-950 text-white px-4 py-3 rounded-2xl shadow-xl border border-sky-400/40 text-xs sm:text-sm font-semibold">
+    <span id="toastMsg">Tersimpan</span>
   </div>
 
-  <div class="box">
-    <h2>Riwayat GPS Dihapus</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Waktu</th>
-          <th>ID</th>
-          <th>Keterangan</th>
-          <th>Koordinat Lama</th>
-        </tr>
-      </thead>
-      <tbody id="logRows">
-        <tr><td colspan="4" class="muted">Belum ada riwayat.</td></tr>
-      </tbody>
-    </table>
+  <!-- Layar Masuk -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-sky-200">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-800 text-white flex items-center justify-center text-2xl mx-auto mb-3 shadow">
+        📋
+      </div>
+      <p class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700 text-center">SDI Hidayatullah Taman Hudaya</p>
+      <h1 class="text-lg sm:text-xl font-extrabold text-blue-950 text-center mt-0.5">Daftar Hadir Pendidik &amp; Tendik</h1>
+      <p class="text-xs text-slate-500 text-center mt-1 mb-4">14 Personel • Jam Otomatis • Tanpa GPS • HP &amp; Laptop</p>
+
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-sky-50 rounded-2xl border border-sky-200 mb-4">
+        <button type="button" id="tabModeGuru" onclick="setLoginMode('guru')" class="py-2 rounded-xl text-xs font-extrabold bg-blue-800 text-white shadow">👩‍🏫 Masuk Guru / Tendik</button>
+        <button type="button" id="tabModeAdmin" onclick="setLoginMode('admin')" class="py-2 rounded-xl text-xs font-bold text-blue-950">🔐 Masuk Admin</button>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="space-y-3.5">
+        <div id="loginNameBox">
+          <label class="block text-xs font-extrabold text-blue-950 mb-1">Nama Lengkap Pendidik / Tendik</label>
+          <input type="text" id="loginNameInput" list="staffDatalist" autocomplete="off" placeholder="Ketik nama Anda (gelar boleh tidak diketik)" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/50 focus:bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <datalist id="staffDatalist"></datalist>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-blue-950 mb-1">Password</label>
+          <input type="password" id="loginPassInput" required autocomplete="off" placeholder="Masukkan password..." class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/50 focus:bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+
+        <div id="loginError" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 text-center"></div>
+
+        <button type="submit" id="loginBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-800 to-sky-600 hover:from-blue-900 hover:to-sky-700 text-white font-extrabold text-sm shadow-lg transition">
+          Masuk ke Sistem
+        </button>
+      </form>
+
+      <details id="changePwBox" class="mt-4 rounded-2xl border border-sky-200 bg-sky-50/70 px-3.5 py-2.5">
+        <summary class="text-xs font-extrabold text-blue-900 cursor-pointer select-none">🔑 Ganti Password Guru / Tendik</summary>
+        <div class="space-y-2 mt-3 pt-2 border-t border-sky-200/70">
+          <input type="text" id="cpwName" list="staffDatalist" autocomplete="off" placeholder="Nama lengkap Anda" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-xs font-bold" />
+          <input type="password" id="cpwOld" autocomplete="off" placeholder="Password lama (bawaan: SDI1028)" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-xs font-bold" />
+          <input type="password" id="cpwNew" autocomplete="off" placeholder="Password baru (min. 4 karakter)" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-xs font-bold" />
+          <input type="password" id="cpwNew2" autocomplete="off" placeholder="Ulangi password baru" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-xs font-bold" />
+          <button type="button" onclick="handleChangePassword()" class="w-full py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-extrabold text-xs">
+            Simpan Password Baru
+          </button>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- Aplikasi Utama -->
+  <div id="appShell" class="hidden">
+    <header class="no-print sticky top-0 z-30 bg-gradient-to-r from-blue-950 via-blue-900 to-sky-800 text-white shadow-lg border-b border-blue-700/60">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p id="hdrSchoolName" class="text-sm sm:text-base font-extrabold tracking-tight">SDI HIDAYATULLAH TAMAN HUDAYA</p>
+          <p id="hdrUserInfo" class="text-[11px] text-sky-200 font-medium">Daftar Hadir 14 Pendidik &amp; Tendik</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnViewAbsen" onclick="switchView('absen')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white text-blue-950 shadow">
+            ✍️ Absen Harian
+          </button>
+          <button type="button" id="btnViewAdmin" onclick="switchView('admin')" class="hidden px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-500 hover:bg-sky-400 text-white shadow">
+            📊 Rekap &amp; Absen Admin
+          </button>
+          <button type="button" onclick="syncNow()" class="px-3 py-2 rounded-xl text-xs font-bold bg-blue-800 hover:bg-blue-700 text-white border border-blue-500/40">
+            🔄 Refresh
+          </button>
+          <button type="button" onclick="logoutSession()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-rose-600 hover:bg-rose-700 text-white">
+            🚪 Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- VIEW ABSEN HARIAN -->
+    <main id="viewAbsen" class="max-w-5xl mx-auto px-4 pt-6 space-y-6">
+      <section class="bg-white rounded-3xl shadow-md border border-sky-200 p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-5">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-blue-950">Absensi Otomatis (Tanpa GPS)</h2>
+            <p class="text-xs text-slate-500">Jam kedatangan &amp; kepulangan terisi otomatis saat disimpan. Klik simpan kembali saat pulang untuk mengisi jam pulang otomatis.</p>
+          </div>
+          <span id="liveClockBadge" class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-extrabold text-blue-950">
+            🕒 --:--
+          </span>
+        </div>
+
+        <form onsubmit="handleSubmitAttendance(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-extrabold text-blue-950 mb-1">Nama Pendidik / Tendik</label>
+              <input type="text" id="absenName" list="staffDatalist" required autocomplete="off" placeholder="Pilih atau ketik nama..." class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-blue-950 mb-1">Jabatan</label>
+              <input type="text" id="absenRole" required placeholder="Contoh: Guru Kelas IV / Bendahara / TU" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-extrabold text-blue-950 mb-1">Tanggal</label>
+              <input type="date" id="absenDate" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-slate-50 text-sm font-bold text-slate-800" />
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-blue-950 mb-1">Status Kehadiran</label>
+              <select id="absenStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 text-sm font-bold bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <option value="Hadir">Hadir</option>
+                <option value="Izin">Izin</option>
+                <option value="Sakit">Sakit</option>
+                <option value="Dinas Luar">Dinas Luar</option>
+                <option value="Libur">Libur</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-blue-950 mb-1">Keterangan</label>
+              <input type="text" id="absenNote" placeholder="Opsional..." class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200">
+            <div>
+              <span class="block text-[11px] font-bold text-slate-500">Jam Kedatangan (Otomatis)</span>
+              <span id="previewTimeIn" class="text-base font-extrabold text-blue-950">--:--</span>
+            </div>
+            <div>
+              <span class="block text-[11px] font-bold text-slate-500">Jam Kepulangan (Otomatis)</span>
+              <span id="previewTimeOut" class="text-base font-extrabold text-emerald-700">--:--</span>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" id="saveAbsenBtn" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-r from-blue-800 to-sky-600 hover:from-blue-900 hover:to-sky-700 text-white font-extrabold text-sm shadow-md transition">
+              ✅ Catat Kehadiran Otomatis
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Tabel Kehadiran Hari Ini -->
+      <section class="bg-white rounded-3xl shadow-md border border-sky-200 overflow-hidden">
+        <div class="p-4 sm:p-5 bg-blue-900 text-white flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold">📅 Daftar Kehadiran Hari Ini (Otomatis Terupdate)</h3>
+            <p id="todaySummaryText" class="text-xs text-sky-200">Memuat data...</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-sky-50 text-blue-950 border-b border-sky-200">
+                <th class="py-2.5 px-3 font-extrabold">No</th>
+                <th class="py-2.5 px-3 font-extrabold">Nama Pendidik / Tendik</th>
+                <th class="py-2.5 px-3 font-extrabold">Jabatan</th>
+                <th class="py-2.5 px-3 font-extrabold text-center">Jam Datang</th>
+                <th class="py-2.5 px-3 font-extrabold text-center">Jam Pulang</th>
+                <th class="py-2.5 px-3 font-extrabold">Status</th>
+                <th class="py-2.5 px-3 font-extrabold">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="todayTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW ADMIN (REKAP OTOMATIS & SIAPA SAJA YANG ABSEN) -->
+    <main id="viewAdmin" class="hidden max-w-6xl mx-auto px-4 pt-6 space-y-6">
+      <section class="no-print bg-white rounded-3xl shadow-md border border-sky-200 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-blue-950">📊 Dashboard Otomatis Admin (14 Pendidik &amp; Tendik)</h2>
+            <p class="text-xs text-slate-500">Menampilkan siapa saja yang sudah absen maupun belum absen hari ini, serta rekap bulanan yang otomatis berubah.</p>
+          </div>
+          <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow">
+            🖨️ Cetak / Simpan PDF
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-blue-950 mb-1">Tanggal Pantauan Harian</label>
+            <input type="date" id="adminDateFilter" onchange="renderAdminView()" class="w-full px-3 py-2 rounded-xl border border-sky-200 text-xs sm:text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-blue-950 mb-1">Bulan Rekap</label>
+            <select id="adminMonthFilter" onchange="renderAdminView()" class="w-full px-3 py-2 rounded-xl border border-sky-200 text-xs sm:text-sm font-bold bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-blue-950 mb-1">Tahun Rekap</label>
+            <input type="number" id="adminYearFilter" onchange="renderAdminView()" class="w-full px-3 py-2 rounded-xl border border-sky-200 text-xs sm:text-sm font-bold text-center" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Status 14 Orang: Sudah Absen vs Belum Absen -->
+      <section class="bg-white rounded-3xl shadow-md border border-sky-200 overflow-hidden">
+        <div class="p-4 sm:p-5 bg-blue-950 text-white flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold">👥 Status Kehadiran 14 Pendidik &amp; Tendik (Otomatis Berubah)</h3>
+            <p id="adminDateSubtitle" class="text-xs text-sky-200">-</p>
+          </div>
+          <div id="adminCountsBadges" class="flex flex-wrap gap-2 text-xs font-extrabold"></div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-sky-50 text-blue-950 border-b border-sky-200">
+                <th class="py-2.5 px-3 font-extrabold w-12">No</th>
+                <th class="py-2.5 px-3 font-extrabold">Nama Pendidik / Tendik</th>
+                <th class="py-2.5 px-3 font-extrabold">Jabatan</th>
+                <th class="py-2.5 px-3 font-extrabold text-center">Jam Datang</th>
+                <th class="py-2.5 px-3 font-extrabold text-center">Jam Pulang</th>
+                <th class="py-2.5 px-3 font-extrabold text-center">Status Hari Ini</th>
+                <th class="py-2.5 px-3 font-extrabold">Keterangan</th>
+                <th class="no-print py-2.5 px-3 font-extrabold text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adminDailyStatusBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Rekap Bulanan 14 Orang -->
+      <section class="bg-white rounded-3xl shadow-md border border-sky-200 overflow-hidden">
+        <div class="p-4 sm:p-5 bg-blue-900 text-white">
+          <h3 id="adminMonthlyTitle" class="text-sm sm:text-base font-extrabold">📋 Rekapitulasi Bulanan</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-sky-50 text-blue-950 border-b border-sky-200">
+                <th class="py-2.5 px-3 font-extrabold w-12">No</th>
+                <th class="py-2.5 px-3 font-extrabold">Nama Pendidik / Tendik</th>
+                <th class="py-2.5 px-3 font-extrabold text-center">Hadir</th>
+                <th class="py-2.5 px-3 font-extrabold text-center">Izin</th>
+                <th class="py-2.5 px-3 font-extrabold text-center">Sakit</th>
+                <th class="py-2.5 px-3 font-extrabold text-center">Dinas Luar</th>
+                <th class="py-2.5 px-3 font-extrabold text-center">Libur</th>
+                <th class="py-2.5 px-3 font-extrabold text-center">Belum Tercatat</th>
+              </tr>
+            </thead>
+            <tbody id="adminMonthlyBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
   </div>
 
   <script>
-    function esc(v) {
-      return String(v ?? '').replace(/[&<>"']/g, function(m) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+    const STAFF_14 = [
+      "Naily Magfiroh, S.Pd., Gr.",
+      "Gesit Muji Rahayu, S.S., Gr.",
+      "Siti Ubaidah, S.Pd.I., Gr.",
+      "Hamidah, S.Pd., Gr.",
+      "Mariah Olfah, S.Pd., Gr.",
+      "Fhaizah, S.Pd.",
+      "Ratna Sari, S.Pd., Gr.",
+      "Siti Makiah, S.Pd.",
+      "Nur Ishmah, S.Pd.",
+      "Rabiatul Adawiah, S.Pd.",
+      "Yuliana Hidayati, S.E.",
+      "Halimatus Sa'diah, S.Pd.",
+      "Siti Mariam, S.Pd., Gr.",
+      "Alpisah, S.Pd."
+    ];
+
+    const MONTHS_ID = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+
+    let session = {
+      role: "",
+      name: "",
+      adminPin: "",
+      staffList: STAFF_14,
+      settings: {
+        schoolName: "SDI HIDAYATULLAH TAMAN HUDAYA",
+        schoolAddr: "Jl. P. Hidayatullah Keraton Martapura • Kab. Banjar, Kalimantan Selatan",
+        principalName: "Kepala SDI Hidayatullah Taman Hudaya"
+      },
+      records: []
+    };
+
+    let loginMode = "guru";
+
+    function normKey(s) {
+      return String(s || "").toLowerCase().replace(/[\u2018\u2019`\u00b4']/g, "").replace(/[^a-z0-9]/g, "");
+    }
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => box.classList.add("hidden"), 2800);
+    }
+
+    function getTodayDateKey() {
+      try {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Makassar",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }).formatToParts(new Date());
+        const y = parts.find(p => p.type === "year").value;
+        const m = parts.find(p => p.type === "month").value;
+        const d = parts.find(p => p.type === "day").value;
+        return `${y}-${m}-${d}`;
+      } catch (e) {
+        return new Date().toISOString().slice(0, 10);
+      }
+    }
+
+    function getNowTimeStr() {
+      try {
+        const parts = new Intl.DateTimeFormat("id-ID", {
+          timeZone: "Asia/Makassar",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        }).formatToParts(new Date());
+        const h = (parts.find(p => p.type === "hour")?.value || "07").padStart(2, "0");
+        const m = (parts.find(p => p.type === "minute")?.value || "00").padStart(2, "0");
+        return `${h}:${m}`;
+      } catch (e) {
+        const n = new Date();
+        return `${String(n.getHours()).padStart(2, "0")}:${String(n.getMinutes()).padStart(2, "0")}`;
+      }
+    }
+
+    function runServer(fnName, payload) {
+      return new Promise((resolve, reject) => {
+        if (typeof google === "undefined" || !google.script || !google.script.run) {
+          reject(new Error("Jalankan aplikasi ini melalui Web App Google Apps Script."));
+          return;
+        }
+        google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(reject)[fnName](payload);
       });
     }
 
-    function setMsg(t) {
-      document.getElementById('msg').textContent = t || '';
+    function setLoginMode(mode) {
+      loginMode = mode;
+      const isGuru = mode === "guru";
+      document.getElementById("loginNameBox").classList.toggle("hidden", !isGuru);
+      document.getElementById("changePwBox").classList.toggle("hidden", !isGuru);
+      document.getElementById("tabModeGuru").className = isGuru
+        ? "py-2 rounded-xl text-xs font-extrabold bg-blue-800 text-white shadow"
+        : "py-2 rounded-xl text-xs font-bold text-blue-950";
+      document.getElementById("tabModeAdmin").className = !isGuru
+        ? "py-2 rounded-xl text-xs font-extrabold bg-blue-800 text-white shadow"
+        : "py-2 rounded-xl text-xs font-bold text-blue-950";
+      document.getElementById("loginError").classList.add("hidden");
+      document.getElementById("loginPassInput").value = "";
     }
 
-    function render(res) {
-      const items = (res && res.items) || [];
-      const logs = (res && res.logs) || [];
-      const dataRows = document.getElementById('dataRows');
-      const logRows = document.getElementById('logRows');
+    async function handleLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById("loginNameInput").value.trim();
+      const password = document.getElementById("loginPassInput").value;
+      const errEl = document.getElementById("loginError");
+      const btn = document.getElementById("loginBtn");
 
-      if (!items.length) {
-        dataRows.innerHTML = '<tr><td colspan="6" class="muted">Kosong</td></tr>';
-      } else {
-        dataRows.innerHTML = items.map(function(r) {
-          const active = r.latitude !== '' && r.longitude !== '';
-          return `
-            <tr>
-              <td>${esc(r.id)}</td>
-              <td>${esc(r.keterangan)}</td>
-              <td>${active ? esc(r.latitude) + ', ' + esc(r.longitude) : '<span class="muted">GPS Dihapus</span>'}</td>
-              <td class="${active ? 'ok' : 'del'}">${esc(active ? 'Aktif' : 'Dihapus')}</td>
-              <td>${esc(r.updatedAt)}</td>
-              <td>${
-                active
-                  ? `<button type="button" class="btn-del" onclick="clearRow(${r.rowNumber})">Hapus GPS</button>`
-                  : `<button type="button" class="btn-res" onclick="restoreRow(${r.rowNumber})">Pulihkan</button>`
-              }</td>
-            </tr>
-          `;
-        }).join('');
+      errEl.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Memeriksa...";
+
+      try {
+        const res = await runServer("apiLogin", { mode: loginMode, name, password });
+        btn.disabled = false;
+        btn.textContent = "Masuk ke Sistem";
+
+        if (!res || !res.ok) {
+          errEl.textContent = (res && res.message) || "Gagal masuk.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        session.role = res.role;
+        session.name = res.name;
+        session.adminPin = loginMode === "admin" ? password.trim() : "";
+        session.staffList = res.staffList || STAFF_14;
+        session.settings = res.settings || session.settings;
+        session.records = res.records || [];
+
+        enterAppShell();
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = "Masuk ke Sistem";
+        errEl.textContent = err.message || "Terjadi kesalahan koneksi.";
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    async function handleChangePassword() {
+      const name = document.getElementById("cpwName").value.trim();
+      const oldPassword = document.getElementById("cpwOld").value;
+      const newPassword = document.getElementById("cpwNew").value;
+      const newPassword2 = document.getElementById("cpwNew2").value;
+
+      if (!name || !oldPassword || !newPassword) {
+        showToast("Lengkapi nama, password lama, dan password baru.");
+        return;
+      }
+      if (newPassword !== newPassword2) {
+        showToast("Ulangi password baru tidak sama.");
+        return;
       }
 
-      if (!logs.length) {
-        logRows.innerHTML = '<tr><td colspan="4" class="muted">Belum ada riwayat.</td></tr>';
-      } else {
-        logRows.innerHTML = logs.map(function(l) {
-          return `
-            <tr>
-              <td>${esc(l.deletedAt)}</td>
-              <td>${esc(l.id)}</td>
-              <td>${esc(l.keterangan)}</td>
-              <td>${esc(l.oldLat)}, ${esc(l.oldLng)}</td>
-            </tr>
-          `;
-        }).join('');
+      try {
+        const res = await runServer("apiChangeTeacherPassword", { name, oldPassword, newPassword });
+        showToast((res && res.message) || "Selesai.");
+        if (res && res.ok) {
+          ["cpwName", "cpwOld", "cpwNew", "cpwNew2"].forEach(id => {
+            document.getElementById(id).value = "";
+          });
+        }
+      } catch (err) {
+        showToast(err.message);
       }
     }
 
-    function load() {
-      google.script.run.withSuccessHandler(render).getDashboardData();
+    function enterAppShell() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+
+      document.getElementById("hdrSchoolName").textContent = (session.settings.schoolName || "SDI HIDAYATULLAH TAMAN HUDAYA").toUpperCase();
+      document.getElementById("hdrUserInfo").textContent = session.role === "admin"
+        ? "Masuk sebagai Admin • Pantau 14 Pendidik & Tendik"
+        : `Masuk sebagai: ${session.name}`;
+
+      const isAdmin = session.role === "admin";
+      document.getElementById("btnViewAdmin").classList.toggle("hidden", !isAdmin);
+
+      const todayKey = getTodayDateKey();
+      document.getElementById("absenDate").value = todayKey;
+      document.getElementById("adminDateFilter").value = todayKey;
+
+      const [yy, mm] = todayKey.split("-");
+      document.getElementById("adminYearFilter").value = Number(yy) || new Date().getFullYear();
+      document.getElementById("adminMonthFilter").value = (Number(mm) || 1) - 1;
+
+      const absenNameInput = document.getElementById("absenName");
+      if (isAdmin) {
+        absenNameInput.readOnly = false;
+        absenNameInput.value = "";
+      } else {
+        absenNameInput.readOnly = true;
+        absenNameInput.value = session.name;
+      }
+
+      updatePreviewTimes();
+      renderTodayTable();
+      if (isAdmin) {
+        switchView("admin");
+      } else {
+        switchView("absen");
+      }
     }
 
-    function clearRow(row) {
-      if (!confirm('Hapus GPS baris ' + row + '?')) return;
-      google.script.run.withSuccessHandler(function(r) { setMsg(r.message); load(); }).hapusGpsBaris(row);
+    function logoutSession() {
+      session.role = "";
+      session.name = "";
+      session.adminPin = "";
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      document.getElementById("loginPassInput").value = "";
     }
 
-    function clearAll() {
-      if (!confirm('Hapus semua GPS?')) return;
-      google.script.run.withSuccessHandler(function(r) { setMsg(r.message); load(); }).hapusSemuaGps();
+    function switchView(viewName) {
+      const isAdminView = viewName === "admin" && session.role === "admin";
+      document.getElementById("viewAbsen").classList.toggle("hidden", isAdminView);
+      document.getElementById("viewAdmin").classList.toggle("hidden", !isAdminView);
+      document.getElementById("btnViewAbsen").className = !isAdminView
+        ? "px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white text-blue-950 shadow"
+        : "px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-800 hover:bg-blue-700 text-white";
+      document.getElementById("btnViewAdmin").className = isAdminView
+        ? "px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white text-blue-950 shadow"
+        : "px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-500 hover:bg-sky-400 text-white shadow";
+
+      if (isAdminView) {
+        renderAdminView();
+      } else {
+        renderTodayTable();
+      }
     }
 
-    function restoreRow(row) {
-      google.script.run.withSuccessHandler(function(r) { setMsg(r.message); load(); }).pulihkanGpsBaris(row);
+    function updatePreviewTimes() {
+      const todayKey = getTodayDateKey();
+      const targetName = document.getElementById("absenName").value.trim() || session.name;
+      const existing = session.records.find(
+        r => r.dateKey === todayKey && normKey(r.name) === normKey(targetName)
+      );
+
+      if (existing && (existing.timeIn || existing.timeOut)) {
+        document.getElementById("previewTimeIn").textContent = existing.timeIn || "--:--";
+        document.getElementById("previewTimeOut").textContent = existing.timeOut || (existing.timeIn ? `Otomatis ${getNowTimeStr()}` : "--:--");
+      } else {
+        document.getElementById("previewTimeIn").textContent = `Otomatis ${getNowTimeStr()}`;
+        document.getElementById("previewTimeOut").textContent = "--:--";
+      }
     }
 
-    window.addEventListener('DOMContentLoaded', load);
+    async function handleSubmitAttendance(e) {
+      e.preventDefault();
+      const btn = document.getElementById("saveAbsenBtn");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      const payload = {
+        role: session.role,
+        adminPin: session.adminPin,
+        name: document.getElementById("absenName").value.trim(),
+        roleTitle: document.getElementById("absenRole").value.trim(),
+        status: document.getElementById("absenStatus").value,
+        note: document.getElementById("absenNote").value.trim()
+      };
+
+      try {
+        const res = await runServer("apiRecordAttendance", payload);
+        btn.disabled = false;
+        btn.textContent = "✅ Catat Kehadiran Otomatis";
+
+        if (!res || !res.ok) {
+          showToast((res && res.message) || "Gagal menyimpan kehadiran.");
+          return;
+        }
+        session.records = res.records || [];
+        updatePreviewTimes();
+        renderTodayTable();
+        if (session.role === "admin") renderAdminView();
+        showToast(res.message || "Kehadiran tersimpan.");
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = "✅ Catat Kehadiran Otomatis";
+        showToast(err.message);
+      }
+    }
+
+    async function syncNow() {
+      try {
+        const res = await runServer("apiGetDashboardData", {
+          role: session.role,
+          adminPin: session.adminPin
+        });
+        if (res && res.ok) {
+          session.staffList = res.staffList || STAFF_14;
+          session.settings = res.settings || session.settings;
+          session.records = res.records || [];
+          updatePreviewTimes();
+          renderTodayTable();
+          if (session.role === "admin") renderAdminView();
+          showToast("Data diperbarui.");
+        }
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function renderTodayTable() {
+      const todayKey = getTodayDateKey();
+      const tbody = document.getElementById("todayTableBody");
+      const todayRows = session.records.filter(r => r.dateKey === todayKey);
+
+      document.getElementById("todaySummaryText").textContent =
+        `Tanggal ${todayKey} • Sudah tercatat ${todayRows.length} dari ${session.staffList.length} pendidik & tendik`;
+
+      if (!todayRows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 px-4 text-center text-slate-500">Belum ada yang absen pada tanggal ${todayKey}.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = todayRows.map((r, idx) => `
+        <tr class="hover:bg-sky-50/50">
+          <td class="py-2.5 px-3 font-bold">${idx + 1}</td>
+          <td class="py-2.5 px-3 font-extrabold text-blue-950">${esc(r.name)}</td>
+          <td class="py-2.5 px-3 text-slate-700">${esc(r.role || "-")}</td>
+          <td class="py-2.5 px-3 text-center font-bold text-blue-900">${esc(r.timeIn || "-")}</td>
+          <td class="py-2.5 px-3 text-center font-bold text-emerald-700">${esc(r.timeOut || "-")}</td>
+          <td class="py-2.5 px-3 font-bold">${esc(r.status)}</td>
+          <td class="py-2.5 px-3 text-slate-600">${esc(r.note || "-")}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAdminView() {
+      const selectedDate = document.getElementById("adminDateFilter").value || getTodayDateKey();
+      const monthIdx = Number(document.getElementById("adminMonthFilter").value || 0);
+      const yearNum = Number(document.getElementById("adminYearFilter").value || new Date().getFullYear());
+
+      const dayRecords = session.records.filter(r => r.dateKey === selectedDate);
+      let hadirCount = 0;
+      let belumCount = 0;
+
+      const dailyHtml = session.staffList.map((staffName, idx) => {
+        const rec = dayRecords.find(r => normKey(r.name) === normKey(staffName));
+        if (rec) {
+          hadirCount++;
+        } else {
+          belumCount++;
+        }
+
+        const badge = rec
+          ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-xs">${esc(rec.status || "Hadir")}</span>`
+          : `<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 font-extrabold text-xs">Belum Absen</span>`;
+
+        return `
+          <tr class="${rec ? "hover:bg-sky-50/50" : "bg-rose-50/30"}">
+            <td class="py-2.5 px-3 font-bold">${idx + 1}</td>
+            <td class="py-2.5 px-3 font-extrabold text-blue-950">${esc(staffName)}</td>
+            <td class="py-2.5 px-3 text-slate-700">${esc(rec ? rec.role : "-")}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-blue-900">${esc(rec ? rec.timeIn || "-" : "-")}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-emerald-700">${esc(rec ? rec.timeOut || "-" : "-")}</td>
+            <td class="py-2.5 px-3 text-center">${badge}</td>
+            <td class="py-2.5 px-3 text-slate-600">${esc(rec ? rec.note || "-" : "-")}</td>
+            <td class="no-print py-2.5 px-3 text-center">
+              ${rec ? `<button type="button" onclick="adminDeleteRow('${esc(selectedDate)}', '${esc(staffName)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs">Hapus</button>` : "-"}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("adminDailyStatusBody").innerHTML = dailyHtml;
+      document.getElementById("adminDateSubtitle").textContent = `Tanggal Pantauan: ${selectedDate}`;
+      document.getElementById("adminCountsBadges").innerHTML = `
+        <span class="px-3 py-1 rounded-full bg-emerald-500 text-white">Sudah Tercatat: ${hadirCount} / ${session.staffList.length}</span>
+        <span class="px-3 py-1 rounded-full bg-rose-500 text-white">Belum Absen: ${belumCount}</span>
+      `;
+
+      const prefix = `${yearNum}-${String(monthIdx + 1).padStart(2, "0")}-`;
+      const monthRecords = session.records.filter(r => String(r.dateKey || "").startsWith(prefix));
+      document.getElementById("adminMonthlyTitle").textContent =
+        `📋 Rekapitulasi Bulanan — ${MONTHS_ID[monthIdx]} ${yearNum}`;
+
+      const monthlyHtml = session.staffList.map((staffName, idx) => {
+        const mine = monthRecords.filter(r => normKey(r.name) === normKey(staffName));
+        const cHadir = mine.filter(x => x.status === "Hadir").length;
+        const cIzin = mine.filter(x => x.status === "Izin").length;
+        const cSakit = mine.filter(x => x.status === "Sakit").length;
+        const cDinas = mine.filter(x => x.status === "Dinas Luar").length;
+        const cLibur = mine.filter(x => x.status === "Libur").length;
+
+        return `
+          <tr class="hover:bg-sky-50/50">
+            <td class="py-2.5 px-3 font-bold">${idx + 1}</td>
+            <td class="py-2.5 px-3 font-extrabold text-blue-950">${esc(staffName)}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-emerald-700">${cHadir}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-amber-700">${cIzin}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-sky-700">${cSakit}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-indigo-700">${cDinas}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-rose-700">${cLibur}</td>
+            <td class="py-2.5 px-3 text-center font-semibold text-slate-500">${mine.length === 0 ? "0 hari tercatat" : "-"}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("adminMonthlyBody").innerHTML = monthlyHtml;
+    }
+
+    async function adminDeleteRow(dateKey, name) {
+      try {
+        const res = await runServer("apiDeleteAttendance", {
+          role: session.role,
+          adminPin: session.adminPin,
+          dateKey,
+          name
+        });
+        showToast((res && res.message) || "Dihapus.");
+        if (res && res.ok) {
+          session.records = res.records || [];
+          renderTodayTable();
+          renderAdminView();
+        }
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function initPage() {
+      const dl = document.getElementById("staffDatalist");
+      dl.innerHTML = STAFF_14.map(n => `<option value="${esc(n)}"></option>`).join("");
+
+      const mSel = document.getElementById("adminMonthFilter");
+      mSel.innerHTML = MONTHS_ID.map((m, i) => `<option value="${i}">${m}</option>`).join("");
+
+      document.getElementById("absenName").addEventListener("input", updatePreviewTimes);
+
+      setInterval(() => {
+        const clockEl = document.getElementById("liveClockBadge");
+        if (clockEl) clockEl.textContent = `🕒 ${getNowTimeStr()}`;
+        if (!document.getElementById("appShell").classList.contains("hidden")) {
+          updatePreviewTimes();
+        }
+      }, 15000);
+      const clockEl = document.getElementById("liveClockBadge");
+      if (clockEl) clockEl.textContent = `🕒 ${getNowTimeStr()}`;
+    }
+
+    window.addEventListener("DOMContentLoaded", initPage);
   </script>
 </body>
 </html>
