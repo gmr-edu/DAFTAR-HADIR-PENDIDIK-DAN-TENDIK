@@ -1,354 +1,367 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
   <base target="_top">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Absensi PTK | SDI Hidayatullah Taman Hudaya</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
-    *{box-sizing:border-box}
-    body{
-      margin:0;background:#f0f4f8;color:#233449;
-      font-family:Arial,sans-serif
-    }
-    header{
-      background:linear-gradient(130deg,#087e8b,#1557a6);
-      color:white;text-align:center;padding:27px 15px
-    }
-    header h1{margin:0;font-size:25px}
-    header p{margin:8px 0 0;font-size:14px}
-    .container{max-width:1100px;margin:auto;padding:16px}
-    .card{
-      background:white;padding:19px;border-radius:15px;
-      margin-bottom:16px;box-shadow:0 3px 12px #0001
-    }
-    h2{font-size:18px;margin:0 0 15px}
-    .stats{
-      display:grid;grid-template-columns:repeat(5,1fr);gap:10px
-    }
-    .stat{
-      background:#f1f7fa;border-radius:12px;
-      text-align:center;padding:17px 7px
-    }
-    .stat strong{
-      display:block;font-size:27px;color:#087e8b
-    }
-    .stat span{font-size:12px;color:#68788b}
-    label{display:block;font-size:14px;font-weight:bold;margin-top:14px}
-    select,input{
-      width:100%;padding:13px;border:1px solid #d5dfe8;
-      border-radius:9px;background:white;margin-top:7px;
-      font-size:16px
-    }
-    button{
-      width:100%;padding:13px;border:0;border-radius:9px;
-      color:white;font-size:14px;font-weight:bold;
-      cursor:pointer;margin-top:12px
-    }
-    button:disabled{opacity:.5}
-    .green{background:#159466}
-    .orange{background:#e38a20}
-    .blue{background:#1764ae}
-    .gray{background:#667789}
-    .form-grid{
-      display:grid;grid-template-columns:1fr 1fr;gap:15px
-    }
-    .notice{
-      background:#e8f6f5;padding:12px;border-radius:9px;
-      font-size:13px;line-height:1.6
-    }
-    .message{
-      display:none;padding:12px;border-radius:9px;
-      margin-top:12px;font-size:14px
-    }
-    .success{background:#dff5e9;color:#176c46}
-    .error{background:#ffeded;color:#b22b2b}
-    .table-wrap{overflow-x:auto}
-    table{width:100%;border-collapse:collapse;min-width:620px}
-    th,td{
-      padding:11px;border-bottom:1px solid #e7edf2;
-      font-size:13px;text-align:left
-    }
-    th{background:#f2f6f9}
-    .badge{
-      background:#e1f5e9;color:#16734b;
-      padding:5px 8px;border-radius:20px
-    }
-    .late{background:#fff0d9;color:#a05e00}
-    .empty{text-align:center;padding:22px;color:#8995a3}
-    footer{text-align:center;color:#8290a0;font-size:12px;padding:15px}
-    @media(max-width:750px){
-      .stats{grid-template-columns:repeat(2,1fr)}
-      .form-grid{grid-template-columns:1fr}
-      header h1{font-size:21px}
-    }
-    @media print{
-      .no-print{display:none!important}
-      body{background:white}
-      .card{box-shadow:none;border:1px solid #ddd}
-      header{background:white;color:black}
-    }
+    :root{--navy:#12345a;--blue:#2563eb;--cyan:#0ea5a4;--bg:#f3f7fc;--ink:#172b4d;--muted:#718096;--line:#e5edf5;--white:#fff;--shadow:0 12px 35px rgba(28,57,90,.09)}
+    *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+    button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
+    .hidden{display:none!important}.app{min-height:100vh}
+    .topbar{background:linear-gradient(115deg,#12345a,#1d5a8d 60%,#0ea5a4);color:white;padding:18px 26px;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 5px 22px #12345a20}
+    .brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border-radius:15px;background:#ffffff22;display:grid;place-items:center;font-size:25px;border:1px solid #ffffff35}
+    .brand h1{font-size:17px;margin:0 0 4px}.brand p{font-size:12px;margin:0;color:#d9e9f7}
+    .clock{text-align:right;font-size:13px;line-height:1.65}.clock strong{display:block;font-size:19px;letter-spacing:.5px}
+    .login-wrap{min-height:calc(100vh - 84px);display:grid;place-items:center;padding:28px}
+    .login-card{width:min(430px,100%);background:white;border-radius:24px;padding:32px;box-shadow:var(--shadow);border:1px solid var(--line)}
+    .login-icon{width:60px;height:60px;border-radius:19px;background:#e7f1ff;color:var(--blue);display:grid;place-items:center;font-size:28px;margin-bottom:18px}
+    h2{margin:0 0 8px;font-size:24px}.sub{color:var(--muted);font-size:13px;margin:0 0 24px}
+    label{font-size:12px;font-weight:700;color:#52647c;display:block;margin:13px 0 7px}
+    input,select,textarea{width:100%;border:1px solid #dce5ef;border-radius:11px;padding:12px 13px;background:#fff;color:var(--ink);outline:none}
+    input:focus,select:focus,textarea:focus{border-color:#65a4ef;box-shadow:0 0 0 3px #dcecff}
+    textarea{min-height:76px;resize:vertical}
+    .btn{padding:11px 16px;border-radius:11px;font-weight:700;font-size:13px;transition:.2s;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+    .btn-primary{background:var(--blue);color:white}.btn-primary:hover{background:#1d4ed8;transform:translateY(-1px)}
+    .btn-soft{background:#eaf2ff;color:#1d4ed8}.btn-danger{background:#fff0f0;color:#c53030}.btn-dark{background:#183b61;color:white}
+    .btn-block{width:100%;margin-top:20px}.hint{font-size:11px;color:var(--muted);line-height:1.6;margin-top:17px}
+    .layout{display:grid;grid-template-columns:245px 1fr;min-height:calc(100vh - 84px)}
+    .sidebar{background:#fff;border-right:1px solid var(--line);padding:22px 15px}
+    .user-mini{padding:13px;border-radius:15px;background:#f2f7ff;margin-bottom:22px;display:flex;gap:10px;align-items:center}
+    .avatar{width:39px;height:39px;border-radius:13px;background:#dbeafe;color:#1d4ed8;display:grid;place-items:center;font-weight:800}
+    .user-mini strong{display:block;font-size:12px}.user-mini small{font-size:11px;color:var(--muted)}
+    .nav-label{font-size:10px;letter-spacing:1.2px;color:#9aa9bb;font-weight:800;padding:10px 12px}
+    .nav button{width:100%;background:transparent;text-align:left;padding:12px;border-radius:11px;color:#60728a;font-size:13px;font-weight:650;margin:2px 0}
+    .nav button.active,.nav button:hover{background:#eaf2ff;color:#1d4ed8}
+    .main{padding:26px;min-width:0}.welcome{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+    .welcome h2{font-size:23px}.welcome p{margin:5px 0 0;color:var(--muted);font-size:13px}
+    .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+    .stat{background:white;border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 4px 16px #17385b08}
+    .stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.stat-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#edf4ff}
+    .stat strong{font-size:26px;display:block;margin-top:12px}.stat small{color:#94a3b8;font-size:11px}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:17px;box-shadow:0 4px 16px #17385b07}
+    .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.panel h3{margin:0;font-size:16px}.panel p.desc{margin:5px 0 0;font-size:12px;color:var(--muted)}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .status-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+    .status-option{border:1px solid var(--line);border-radius:13px;padding:14px 8px;text-align:center;background:#fff;color:#52647c;font-weight:700;font-size:13px}
+    .status-option.selected{border:2px solid var(--blue);background:#eff6ff;color:#1d4ed8}
+    .status-option span{display:block;font-size:22px;margin-bottom:5px}
+    .toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:end}.toolbar .field{min-width:145px;flex:1}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+    table{border-collapse:collapse;width:100%;min-width:720px;font-size:12px}th{background:#f5f8fc;color:#667991;text-align:left;font-size:11px;letter-spacing:.2px}
+    th,td{padding:12px 13px;border-bottom:1px solid #edf1f6;white-space:nowrap}tbody tr:hover{background:#fafcff}
+    .pill{padding:5px 9px;border-radius:30px;font-size:10px;font-weight:800;display:inline-block}
+    .p-hadir{background:#e4f8ed;color:#16834b}.p-izin{background:#fff4d9;color:#a66a00}.p-sakit{background:#ffe9e9;color:#c03939}.p-tanpa{background:#edf0f4;color:#596579}
+    .empty{text-align:center;padding:28px;color:#93a1b3;font-size:13px}
+    .notice{padding:12px 14px;border-radius:12px;background:#eff7ff;color:#24568a;font-size:12px;line-height:1.6;margin-bottom:15px}
+    .modal-backdrop{position:fixed;inset:0;background:#10243b88;display:grid;place-items:center;padding:18px;z-index:20}
+    .modal{background:white;border-radius:19px;padding:24px;width:min(460px,100%);box-shadow:0 20px 60px #07182c55}
+    .modal h3{margin:0 0 8px}.modal p{color:var(--muted);font-size:13px;line-height:1.6}
+    .spinner{width:35px;height:35px;border:4px solid #dbeafe;border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:7px auto 15px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .toast{position:fixed;right:20px;bottom:20px;background:#173b60;color:white;padding:13px 17px;border-radius:12px;box-shadow:var(--shadow);z-index:30;font-size:13px;max-width:360px}
+    .two-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:18px}.muted{color:var(--muted)}.small{font-size:11px}
+    .mobile-menu{display:none}
+    @media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{display:none;position:fixed;z-index:10;top:84px;bottom:0;left:0;width:260px;box-shadow:var(--shadow);overflow:auto}.sidebar.open{display:block}.mobile-menu{display:inline-flex}.cards{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:600px){.topbar{padding:13px 15px}.brand h1{font-size:13px}.brand p{font-size:10px}.logo{width:40px;height:40px}.clock{font-size:10px}.clock strong{font-size:15px}.main{padding:17px 13px}.welcome{align-items:flex-start}.welcome h2{font-size:19px}.cards{gap:9px}.stat{padding:13px}.stat strong{font-size:22px}.grid2,.grid3{grid-template-columns:1fr}.panel{padding:15px}.login-card{padding:24px}.status-options{gap:6px}.status-option{font-size:11px;padding:11px 4px}}
   </style>
 </head>
-
 <body>
-<header>
-  <h1>ABSENSI ONLINE PTK</h1>
-  <p id="school">Pendidik dan Tenaga Kependidikan</p>
-  <p id="tanggal"></p>
-</header>
-
-<div class="container">
-
-  <div class="card">
-    <h2>📊 Dashboard Kehadiran</h2>
-    <div class="stats">
-      <div class="stat">
-        <strong id="total">0</strong><span>Total PTK</span>
-      </div>
-      <div class="stat">
-        <strong id="hadir">0</strong><span>Hadir</span>
-      </div>
-      <div class="stat">
-        <strong id="terlambat">0</strong><span>Terlambat</span>
-      </div>
-      <div class="stat">
-        <strong id="belum">0</strong><span>Belum Hadir</span>
-      </div>
-      <div class="stat">
-        <strong id="pulang">0</strong><span>Sudah Pulang</span>
-      </div>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">🏫</div>
+      <div><h1>SDI HIDAYATULLAH TAMAN HUDAYA</h1><p>Sistem Informasi Absensi Guru & Tenaga Kependidikan</p></div>
     </div>
-  </div>
+    <div class="clock"><strong id="clockTime">--:--:-- WIB</strong><span id="clockDate">Memuat tanggal...</span></div>
+  </header>
 
-  <div class="card no-print">
-    <h2>📝 Form Pengisian Absensi</h2>
-    <div class="notice">
-      Pilih nama pegawai dan masukkan jam kedatangan serta
-      kepulangan secara manual. Format waktu menggunakan jam dan menit.
+  <section id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="login-icon">🔐</div>
+      <h2>Selamat Datang</h2>
+      <p class="sub">Silakan login untuk mengakses sistem absensi PTK.</p>
+      <form id="loginForm">
+        <label>Username</label><input id="loginUsername" autocomplete="username" placeholder="Masukkan username" required>
+        <label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Masukkan password" required>
+        <button class="btn btn-primary btn-block" type="submit">Masuk ke Dashboard →</button>
+      </form>
+      <div class="hint">Akses hanya untuk Admin, Guru, dan Tenaga Kependidikan yang telah terdaftar.</div>
     </div>
+  </section>
 
-    <label>Nama Pendidik / Tenaga Kependidikan</label>
-    <select id="pegawai">
-      <option value="">-- Pilih Nama Pegawai --</option>
-    </select>
-
-    <div class="form-grid">
-      <div>
-        <label>🟢 Jam Kedatangan</label>
-        <input type="time" id="jamDatang">
-        <button class="green" id="btnDatang"
-          onclick="absen('DATANG')">
-          SIMPAN KEDATANGAN
-        </button>
+  <section id="appView" class="layout hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="user-mini"><div class="avatar" id="sideAvatar">PT</div><div><strong id="sideName">Pengguna</strong><small id="sideRole">PTK</small></div></div>
+      <div class="nav-label">MENU UTAMA</div>
+      <nav class="nav" id="navMenu"></nav>
+      <div class="nav-label">AKUN</div>
+      <nav class="nav">
+        <button data-page="profile">👤 &nbsp; Profil Saya</button>
+        <button id="logoutBtn">↪ &nbsp; Keluar</button>
+      </nav>
+      <p class="small muted" style="padding:12px;line-height:1.6">Absensi PTK<br>SDI Hidayatullah Taman Hudaya</p>
+    </aside>
+    <main class="main">
+      <div class="welcome">
+        <div><h2 id="pageTitle">Dashboard</h2><p id="pageSubtitle">Ringkasan kehadiran hari ini.</p></div>
+        <button class="btn btn-soft mobile-menu" id="menuToggle">☰ Menu</button>
       </div>
-
-      <div>
-        <label>🟠 Jam Kepulangan</label>
-        <input type="time" id="jamPulang">
-        <button class="orange" id="btnPulang"
-          onclick="absen('PULANG')">
-          SIMPAN KEPULANGAN
-        </button>
-      </div>
-    </div>
-
-    <div id="message" class="message"></div>
-  </div>
-
-  <div class="card">
-    <h2>📋 Rekap Kehadiran Hari Ini</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>No.</th>
-            <th>Nama</th>
-            <th>Jabatan</th>
-            <th>Kedatangan</th>
-            <th>Status</th>
-            <th>Kepulangan</th>
-          </tr>
-        </thead>
-        <tbody id="dataHarian">
-          <tr><td colspan="6" class="empty">Memuat data...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="card no-print">
-    <h2>📅 Laporan Bulanan</h2>
-    <label>Pilih Bulan</label>
-    <input type="month" id="bulan">
-    <button class="blue" onclick="laporan()">TAMPILKAN LAPORAN</button>
-
-    <div class="table-wrap" style="margin-top:15px">
-      <table>
-        <thead>
-          <tr>
-            <th>No.</th>
-            <th>Nama</th>
-            <th>Jabatan</th>
-            <th>Hadir</th>
-            <th>Terlambat</th>
-            <th>Pulang</th>
-          </tr>
-        </thead>
-        <tbody id="dataBulanan">
-          <tr><td colspan="6" class="empty">Pilih bulan terlebih dahulu.</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <button class="gray" onclick="window.print()">🖨️ CETAK LAPORAN</button>
-  </div>
-
-  <footer>
-    ABSENSI ONLINE PTK<br>
-    SDI Hidayatullah Taman Hudaya
-  </footer>
+      <div id="pageContent"></div>
+    </main>
+  </section>
 </div>
 
+<div id="modalHost"></div><div id="toastHost"></div>
+
 <script>
-function pesan(teks,jenis){
-  const el=document.getElementById('message');
-  el.className='message '+jenis;
-  el.textContent=teks;
-  el.style.display='block';
+const $ = id => document.getElementById(id);
+let token = sessionStorage.getItem('ptk_token') || '';
+let currentUser = null, initial = null, selectedStatus = 'Hadir', cachedRows = [], cachedUsers = [];
+const menus = [
+  {id:'dashboard',label:'▦  Dashboard',roles:['admin','guru','tendik']},
+  {id:'attendance',label:'✓  Absensi Saya',roles:['guru','tendik']},
+  {id:'manageAttendance',label:'✎  Input Absensi PTK',roles:['admin']},
+  {id:'substitute',label:'↔  Guru Pengganti',roles:['admin','guru']},
+  {id:'substituteRecap',label:'▤  Rekap Guru Pengganti',roles:['admin','guru']},
+  {id:'recap',label:'▤  Rekap Absensi',roles:['admin','guru']},
+  {id:'users',label:'♙  Data Guru & Tendik',roles:['admin']},
+  {id:'announcements',label:'▣  Pengumuman',roles:['admin','guru','tendik']}
+];
+let activePage = 'dashboard';
+
+function updateClock(){
+  const now = new Date();
+  $('clockTime').textContent = new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now)+' WITA';
+  $('clockDate').textContent = new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
 }
+setInterval(updateClock,1000); updateClock();
 
-function aman(teks){
-  return String(teks??'').replace(/[&<>"']/g,c=>({
-    '&':'&amp;','<':'&lt;','>':'&gt;',
-    '"':'&quot;',"'":'&#39;'
-  })[c]);
-}
-
-function muat(){
-  google.script.run
-    .withSuccessHandler(tampil)
-    .withFailureHandler(e=>pesan(e.message,'error'))
-    .getDashboard();
-}
-
-function tampil(d){
-  document.getElementById('tanggal').textContent=
-    'Tanggal: '+d.tanggal;
-  document.getElementById('school').textContent=d.sekolah;
-
-  document.getElementById('total').textContent=d.total;
-  document.getElementById('hadir').textContent=d.hadir;
-  document.getElementById('terlambat').textContent=d.terlambat;
-  document.getElementById('belum').textContent=d.belum;
-  document.getElementById('pulang').textContent=d.pulang;
-
-  const select=document.getElementById('pegawai');
-  const lama=select.value;
-  select.innerHTML='<option value="">-- Pilih Nama Pegawai --</option>';
-
-  d.ptk.forEach(p=>{
-    const o=document.createElement('option');
-    o.value=p.id;
-    o.textContent=p.nama+' - '+p.jabatan;
-    select.appendChild(o);
-  });
-  select.value=lama;
-
-  const tbody=document.getElementById('dataHarian');
-  tbody.innerHTML='';
-
-  if(!d.records.length){
-    tbody.innerHTML='<tr><td colspan="6" class="empty">Belum ada absensi hari ini.</td></tr>';
-    return;
-  }
-
-  d.records.forEach((r,i)=>{
-    const tr=document.createElement('tr');
-    tr.innerHTML=`
-      <td>${i+1}</td>
-      <td>${aman(r.nama)}</td>
-      <td>${aman(r.jabatan)}</td>
-      <td>${aman(r.datang||'-')}</td>
-      <td>${r.statusDatang
-        ? '<span class="badge '+(r.statusDatang==='Terlambat'?'late':'')+'">'+aman(r.statusDatang)+'</span>'
-        : '-'}</td>
-      <td>${aman(r.pulang||'-')}</td>`;
-    tbody.appendChild(tr);
+function callServer(fn,...args){
+  return new Promise((resolve,reject)=>{
+    if(typeof google === 'undefined' || !google.script || !google.script.run) return reject(new Error('Aplikasi harus dibuka melalui URL Web App Google Apps Script.'));
+    google.script.run.withSuccessHandler(resolve).withFailureHandler(err=>reject(new Error(err.message||String(err))))[fn](...args);
   });
 }
+function toast(msg){$('toastHost').innerHTML='<div class="toast">'+esc(msg)+'</div>';setTimeout(()=>$('toastHost').innerHTML='',3500)}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showModal(title,body,loading=false){
+  $('modalHost').innerHTML=`<div class="modal-backdrop"><div class="modal" role="dialog"><div style="text-align:center">${loading?'<div class="spinner"></div>':''}</div><h3>${esc(title)}</h3><div>${body}</div></div></div>`;
+}
+function closeModal(){$('modalHost').innerHTML=''}
+function roleLabel(r){return r==='admin'?'Administrator':r==='guru'?'Guru':'Tenaga Kependidikan'}
+function statusPill(s){let c=s==='Hadir'?'p-hadir':s==='Izin'?'p-izin':s==='Sakit'?'p-sakit':'p-tanpa';return `<span class="pill ${c}">${esc(s||'-')}</span>`}
+function dateID(d){if(!d)return '-';let p=String(d).split('-');return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:d}
+function todayISO(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());let o={};parts.forEach(x=>o[x.type]=x.value);return `${o.year}-${o.month}-${o.day}`}
+function todayTime(){return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date())}
 
-function absen(jenis){
-  const id=document.getElementById('pegawai').value;
-  const jam=document.getElementById(
-    jenis==='DATANG'?'jamDatang':'jamPulang'
-  ).value;
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault(); const b=e.submitter || $('loginForm').querySelector('button[type=submit]');b.disabled=true;b.textContent='Memeriksa...';
+  try{
+    const r=await callServer('login',$('loginUsername').value,$('loginPassword').value);
+    if(!r.ok)throw new Error(r.message);
+    token=r.token;sessionStorage.setItem('ptk_token',token);await enterApp();
+  }catch(err){toast(err.message)}finally{b.disabled=false;b.textContent='Masuk ke Dashboard →'}
+});
+$('logoutBtn').addEventListener('click',async()=>{try{await callServer('logout',token)}catch(e){}sessionStorage.removeItem('ptk_token');token='';currentUser=null;$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');$('loginPassword').value='';});
+$('menuToggle').addEventListener('click',()=>$('sidebar').classList.toggle('open'));
+$('navMenu').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)navigate(b.dataset.page)});
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 
-  if(!id){
-    pesan('Silakan pilih nama pegawai.','error');
-    return;
-  }
-
-  if(!jam){
-    pesan('Silakan isi jam terlebih dahulu.','error');
-    return;
-  }
-
-  const buttons=[
-    document.getElementById('btnDatang'),
-    document.getElementById('btnPulang')
-  ];
-  buttons.forEach(b=>b.disabled=true);
-  pesan('Menyimpan data...','success');
-
-  const runner=google.script.run
-    .withSuccessHandler(r=>{
-      pesan(r.message,'success');
-      buttons.forEach(b=>b.disabled=false);
-      muat();
-    })
-    .withFailureHandler(e=>{
-      pesan(e.message,'error');
-      buttons.forEach(b=>b.disabled=false);
-    });
-
-  if(jenis==='DATANG') runner.clockIn(id,jam);
-  else runner.clockOut(id,jam);
+async function enterApp(){
+  const r=await callServer('getInitialData',token);if(!r.ok)throw new Error(r.message);
+  initial=r;currentUser=r.user;cachedUsers=r.users||[];
+  $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
+  $('sideName').textContent=currentUser.nama;$('sideRole').textContent=roleLabel(currentUser.role);
+  $('sideAvatar').textContent=currentUser.nama.split(' ').slice(0,2).map(x=>x[0]).join('').toUpperCase();
+  buildNav();navigate('dashboard');
+}
+function buildNav(){
+  $('navMenu').innerHTML=menus.filter(m=>m.roles.includes(currentUser.role)).map(m=>`<button data-page="${m.id}" class="${activePage===m.id?'active':''}">${m.label}</button>`).join('');
+}
+function navigate(page){
+  activePage=page;$('sidebar').classList.remove('open');buildNav();
+  const titles={dashboard:['Dashboard','Ringkasan informasi kehadiran PTK.'],attendance:['Absensi Saya','Catat kehadiran harian Anda.'],manageAttendance:['Input Absensi PTK','Admin dapat mencatat atau mengoreksi absensi.'],
+    substitute:['Guru Pengganti','Catat penugasan guru pengganti dan jam kehadirannya.'],
+    substituteRecap:['Rekap Guru Pengganti','Pantau dan unduh riwayat penggantian guru.'],recap:['Rekap Absensi','Filter dan unduh laporan kehadiran.'],users:['Data Guru & Tendik','Kelola akun dan identitas PTK.'],announcements:['Pengumuman','Informasi dari administrasi sekolah.'],profile:['Profil Saya','Perbarui identitas dan keamanan akun.']};
+  $('pageTitle').textContent=titles[page]?.[0]||'Dashboard';$('pageSubtitle').textContent=titles[page]?.[1]||'';
+  const render={dashboard:renderDashboard,attendance:renderAttendance,manageAttendance:renderManageAttendance,substitute:renderSubstitute,substituteRecap:renderSubstituteRecap,recap:renderRecap,users:renderUsers,announcements:renderAnnouncements,profile:renderProfile};
+  (render[page]||renderDashboard)();
+}
+function statCard(label,val,icon,note){return `<div class="stat"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><strong>${val}</strong><small>${note}</small></div>`}
+function renderDashboard(){
+  const s=initial.stats||{};
+  let cards=currentUser.role==='tendik'?`<div class="cards">${statCard('Status Hari Ini',initial.myToday?initial.myToday.status:'Belum Absen','✓','Status absensi Anda')}${statCard('Jam Datang',initial.myToday?.jamDatang||'--:--','◷','Diisi secara manual')}${statCard('Jam Pulang',initial.myToday?.jamPulang||'--:--','◷','Diisi secara manual')}</div>`:
+  `<div class="cards">${statCard('Total PTK',s.total||0,'♙','Akun aktif')}${statCard('Hadir Hari Ini',s.hadir||0,'✓','Sudah tercatat')}${statCard('Izin',s.izin||0,'!','Hari ini')}${statCard('Sakit',s.sakit||0,'✚','Hari ini')}</div>`;
+  const mine=initial.myToday;
+  $('pageContent').innerHTML=cards+`<div class="grid2">
+    <div class="panel"><div class="panel-head"><h3>Selamat datang, ${esc(currentUser.nama)}</h3></div>
+      <p class="desc">Anda masuk sebagai <b>${roleLabel(currentUser.role)}</b>. Gunakan menu di samping untuk mengakses fitur aplikasi.</p>
+      ${currentUser.role!=='admin'?`<div class="notice" style="margin-top:17px">${mine?`Absensi hari ini sudah tercatat dengan status <b>${esc(mine.status)}</b>.`:'Anda belum mengisi absensi hari ini.'}</div><button class="btn btn-primary" onclick="navigate('attendance')">Buka Absensi Saya →</button>`:`<div class="notice" style="margin-top:17px">Kelola data PTK, pantau kehadiran, dan unduh rekap absensi sekolah.</div><button class="btn btn-primary" onclick="navigate('manageAttendance')">Input Absensi PTK →</button>`}
+    </div>
+    <div class="panel"><div class="panel-head"><h3>Ringkasan Kehadiran Hari Ini</h3></div>
+      <div class="grid2"><div><div class="muted small">Hadir</div><h2>${s.hadir||0}</h2></div><div><div class="muted small">Izin</div><h2>${s.izin||0}</h2></div><div><div class="muted small">Sakit</div><h2>${s.sakit||0}</h2></div><div><div class="muted small">Tanpa Keterangan</div><h2>${s.tanpa||0}</h2></div></div>
+    </div></div>`;
+}
+function renderAttendance(){
+  const mine=initial.myToday;
+  $('pageContent').innerHTML=`<div class="panel"><div class="panel-head"><div><h3>Form Absensi Harian</h3><p class="desc">${esc(new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'full'}).format(new Date()))}</p></div>${mine?statusPill(mine.status):'<span class="pill p-izin">Belum Absen</span>'}</div>
+    ${mine?`<div class="notice">Absensi hari ini sudah tersimpan. Untuk perubahan data, silakan hubungi Admin.</div><div class="grid2"><div><label>Status</label><p>${statusPill(mine.status)}</p></div><div><label>Jam Datang / Pulang</label><b>${esc(mine.jamDatang||'-')} / ${esc(mine.jamPulang||'-')}</b></div><div><label>Keterangan</label><p>${esc(mine.keterangan||'-')}</p></div></div>`:
+    `<div class="notice">Pilih status kehadiran. Jam kedatangan dan kepulangan diisi secara manual sesuai kondisi sebenarnya.</div>
+    <label>Status Kehadiran</label><div class="status-options">
+      <button class="status-option selected" data-status="Hadir" type="button"><span>✅</span>Hadir</button>
+      <button class="status-option" data-status="Izin" type="button"><span>📝</span>Izin</button>
+      <button class="status-option" data-status="Sakit" type="button"><span>🤒</span>Sakit</button>
+    </div>
+    <div class="grid2"><div><label>Jam Kedatangan (manual)</label><input id="attCome" type="time" value="${todayTime()}"></div><div><label>Jam Kepulangan (manual)</label><input id="attGo" type="time"></div></div>
+    <label>Keterangan</label><textarea id="attNote" placeholder="Tuliskan keterangan jika diperlukan..."></textarea>
+    <button id="sendAttendance" class="btn btn-primary btn-block" type="button">Kirim Absensi</button>`}
+  </div>`;
+  document.querySelectorAll('[data-status]').forEach(b=>b.addEventListener('click',()=>{selectedStatus=b.dataset.status;document.querySelectorAll('[data-status]').forEach(x=>x.classList.toggle('selected',x===b));$('attCome').disabled=selectedStatus!=='Hadir';$('attGo').disabled=selectedStatus!=='Hadir';}));
+  if(!mine)$('sendAttendance').addEventListener('click',sendAttendance);
+}
+async function sendAttendance(){
+  const payload={status:selectedStatus,jamDatang:$('attCome').value,jamPulang:$('attGo').value,keterangan:$('attNote').value};
+  if((selectedStatus==='Izin'||selectedStatus==='Sakit')&&!payload.keterangan.trim()){toast('Keterangan wajib diisi untuk Izin atau Sakit.');return}
+  showModal('Mengirim Absensi','<p style="text-align:center">Sedang mengirim data absensi, mohon tunggu...</p>',true);
+  try{
+    const r=await callServer('submitAttendance',token,payload);if(!r.ok)throw new Error(r.message);
+    showModal('Absensi Berhasil',`<p>Data absensi berhasil dikirim dan tersimpan.</p><div class="notice"><b>${esc(r.detail.nama)}</b><br>${esc(r.detail.hari)}, ${dateID(r.detail.tanggal)}<br>Status: <b>${esc(r.detail.status)}</b><br>Jam datang: ${esc(r.detail.jamDatang)}<br>Jam pulang: ${esc(r.detail.jamPulang)}<br>Keterangan: ${esc(r.detail.keterangan)}</div><div class="two-actions"><button class="btn btn-primary" onclick="closeModal();refreshApp()">Selesai</button></div>`);
+  }catch(e){showModal('Pengiriman Gagal',`<p>${esc(e.message)}</p><div class="two-actions"><button class="btn btn-soft" onclick="closeModal()">Tutup</button></div>`)}
+}
+async function refreshApp(){const r=await callServer('getInitialData',token);if(r.ok){initial=r;currentUser=r.user;navigate(activePage)}}
+function renderRecap(){
+  $('pageContent').innerHTML=`<div class="panel"><div class="panel-head"><div><h3>Filter Rekap Absensi</h3><p class="desc">Pilih rentang tanggal untuk melihat laporan harian, mingguan, atau bulanan.</p></div></div>
+    <div class="toolbar">
+      <div class="field"><label>Periode</label><select id="period"><option value="today">Harian (Hari Ini)</option><option value="week">Mingguan</option><option value="month">Bulanan</option><option value="custom">Rentang Tanggal</option></select></div>
+      <div class="field"><label>Dari Tanggal</label><input type="date" id="filterFrom" value="${todayISO()}"></div>
+      <div class="field"><label>Sampai Tanggal</label><input type="date" id="filterTo" value="${todayISO()}"></div>
+      <div class="field"><label>Jabatan</label><select id="filterRole"><option>Semua</option><option>Guru</option><option>Tenaga Kependidikan</option><option>Administrator</option></select></div>
+      <button class="btn btn-primary" id="applyFilter">Tampilkan</button>
+    </div></div>
+    <div class="panel"><div class="panel-head"><h3>Data Rekap</h3><div style="display:flex;gap:7px"><button class="btn btn-soft" id="exportXlsx">↓ Excel XLSX</button><button class="btn btn-dark" id="printReport">⎙ Cetak</button></div></div>
+      <div id="recapSummary" class="notice">Memuat data...</div><div class="table-wrap"><table><thead><tr><th>No</th><th>Tanggal</th><th>Hari</th><th>Nama PTK</th><th>Jabatan</th><th>Datang</th><th>Pulang</th><th>Status</th><th>Keterangan</th></tr></thead><tbody id="recapBody"></tbody></table></div>
+    </div>`;
+  $('period').addEventListener('change',setPeriod);$('applyFilter').addEventListener('click',loadRecap);$('exportXlsx').addEventListener('click',exportXlsx);$('printReport').addEventListener('click',()=>window.print());setPeriod();loadRecap();
+}
+function setPeriod(){
+  const p=$('period').value,t=todayISO();let from=t,to=t;const d=new Date(t+'T12:00:00');
+  if(p==='week'){const day=(d.getDay()+6)%7;const a=new Date(d);a.setDate(d.getDate()-day);const b=new Date(a);b.setDate(a.getDate()+6);from=iso(a);to=iso(b)}
+  if(p==='month'){from=t.slice(0,7)+'-01';const a=new Date(d.getFullYear(),d.getMonth()+1,0);to=iso(a)}
+  $('filterFrom').value=from;$('filterTo').value=to;
+}
+function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+async function loadRecap(){
+  const from=$('filterFrom').value,to=$('filterTo').value,jabatan=$('filterRole').value;
+  try{
+    const r=await callServer('getAttendance',token,{from,to,jabatan});if(!r.ok)throw new Error(r.message);
+    cachedRows=r.rows||[];renderRecapRows();
+  }catch(e){toast(e.message)}
+}
+function renderRecapRows(){
+  const body=$('recapBody');body.innerHTML=cachedRows.length?cachedRows.map((r,i)=>`<tr><td>${i+1}</td><td>${dateID(r.tanggal)}</td><td>${esc(r.hari)}</td><td>${esc(r.nama)}</td><td>${esc(r.jabatan)}</td><td>${esc(r.jamDatang||'-')}</td><td>${esc(r.jamPulang||'-')}</td><td>${statusPill(r.status)}</td><td>${esc(r.keterangan||'-')}</td></tr>`).join(''):'<tr><td colspan="9" class="empty">Belum ada data absensi pada periode ini.</td></tr>';
+  const count={Hadir:0,Izin:0,Sakit:0,'Tanpa Keterangan':0};cachedRows.forEach(r=>count[r.status]=(count[r.status]||0)+1);
+  $('recapSummary').innerHTML=`Total catatan: <b>${cachedRows.length}</b> &nbsp; | &nbsp; Hadir: <b>${count.Hadir}</b> &nbsp; Izin: <b>${count.Izin}</b> &nbsp; Sakit: <b>${count.Sakit}</b> &nbsp; Tanpa keterangan: <b>${count['Tanpa Keterangan']}</b>`;
+}
+function exportXlsx(){
+  if(!cachedRows.length){toast('Tidak ada data untuk diekspor.');return}
+  if(!window.XLSX){toast('Pustaka Excel belum termuat. Periksa koneksi internet.');return}
+  const data=cachedRows.map((r,i)=>({'No':i+1,'Tanggal':dateID(r.tanggal),'Hari':r.hari,'Nama PTK':r.nama,'Jabatan':r.jabatan,'Jam Datang':r.jamDatang,'Jam Pulang':r.jamPulang,'Status':r.status,'Keterangan':r.keterangan}));
+  const wb=XLSX.utils.book_new(),ws=XLSX.utils.json_to_sheet(data);XLSX.utils.book_append_sheet(wb,ws,'Rekap Absensi');XLSX.writeFile(wb,'Rekap_Absensi_PTK_'+todayISO()+'.xlsx');
+}
+function renderManageAttendance(){
+  const options=cachedUsers.map(u=>`<option value="${esc(u.id)}">${esc(u.nama)} — ${esc(u.jabatan)}</option>`).join('');
+  $('pageContent').innerHTML=`<div class="panel"><h3>Input / Koreksi Absensi</h3><p class="desc">Admin dapat mencatat absensi atau memperbaiki catatan yang sudah ada.</p>
+    <div class="grid2"><div><label>Pilih PTK</label><select id="adminUser">${options}</select></div><div><label>Tanggal</label><input type="date" id="adminDate" value="${todayISO()}"></div><div><label>Status</label><select id="adminStatus"><option>Hadir</option><option>Izin</option><option>Sakit</option><option>Tanpa Keterangan</option></select></div><div><label>Jam Kedatangan</label><input type="time" id="adminCome"></div><div><label>Jam Kepulangan</label><input type="time" id="adminGo"></div><div><label>Keterangan</label><input id="adminNote" placeholder="Keterangan absensi"></div></div>
+    <button class="btn btn-primary" id="saveAdminAttendance" style="margin-top:17px">Simpan Absensi</button></div>
+    <div class="panel"><div class="panel-head"><h3>Absensi Hari Ini</h3><button class="btn btn-soft" onclick="navigate('recap')">Lihat Rekap →</button></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Jabatan</th><th>Datang</th><th>Pulang</th><th>Status</th></tr></thead><tbody>${(initial.todayAttendance||[]).map(r=>`<tr><td>${esc(r.nama)}</td><td>${esc(r.jabatan)}</td><td>${esc(r.jamDatang||'-')}</td><td>${esc(r.jamPulang||'-')}</td><td>${statusPill(r.status)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Belum ada absensi hari ini.</td></tr>'}</tbody></table></div></div>`;
+  $('saveAdminAttendance').addEventListener('click',async()=>{
+    const data={userId:$('adminUser').value,tanggal:$('adminDate').value,status:$('adminStatus').value,jamDatang:$('adminCome').value,jamPulang:$('adminGo').value,keterangan:$('adminNote').value};
+    showModal('Menyimpan Absensi','<p style="text-align:center">Mohon tunggu, data sedang disimpan...</p>',true);
+    try{const r=await callServer('adminSaveAttendance',token,data);if(!r.ok)throw new Error(r.message);closeModal();toast(r.message);await refreshApp()}catch(e){showModal('Gagal Menyimpan',`<p>${esc(e.message)}</p><div class="two-actions"><button class="btn btn-soft" onclick="closeModal()">Tutup</button></div>`)}
+  });
 }
 
-function laporan(){
-  const bulan=document.getElementById('bulan').value;
-  if(!bulan){
-    alert('Silakan pilih bulan.');
-    return;
-  }
-
-  const tbody=document.getElementById('dataBulanan');
-  tbody.innerHTML='<tr><td colspan="6">Memuat laporan...</td></tr>';
-
-  google.script.run
-    .withSuccessHandler(data=>{
-      tbody.innerHTML='';
-      data.forEach((r,i)=>{
-        const tr=document.createElement('tr');
-        tr.innerHTML=`
-          <td>${i+1}</td>
-          <td>${aman(r.nama)}</td>
-          <td>${aman(r.jabatan)}</td>
-          <td>${r.hadir}</td>
-          <td>${r.terlambat}</td>
-          <td>${r.pulang}</td>`;
-        tbody.appendChild(tr);
-      });
-      if(!data.length){
-        tbody.innerHTML='<tr><td colspan="6">Tidak ada data.</td></tr>';
-      }
-    })
-    .withFailureHandler(e=>{
-      tbody.innerHTML='<tr><td colspan="6">'+aman(e.message)+'</td></tr>';
-    })
-    .getMonthlyReport(bulan);
+function renderSubstitute(){
+  const teachers = cachedUsers.filter(u => u.role === 'guru' || u.role === 'tendik');
+  const opts = teachers.map(u => `<option value="${esc(u.id)}">${esc(u.nama)} — ${esc(u.jabatan)}</option>`).join('');
+  $('pageContent').innerHTML = `<div class="panel">
+    <div class="panel-head"><div><h3>Form Guru Pengganti</h3><p class="desc">Catat guru yang berhalangan dan guru yang ditugaskan menggantikan.</p></div></div>
+    <div class="notice">Jam kedatangan dan kepulangan guru pengganti diisi manual. Data akan tersimpan pada sheet GURU_PENGGANTI.</div>
+    <div class="grid2">
+      <div><label>Tanggal Penggantian</label><input type="date" id="subDate" value="${todayISO()}"></div>
+      <div><label>Kelas yang Digantikan</label><input id="subClass" placeholder="Contoh: Kelas IV A"></div>
+      <div><label>Guru yang Berhalangan</label><select id="subAbsent">${opts}</select></div>
+      <div><label>Guru Pengganti</label><select id="subReplacement">${opts}</select></div>
+      <div><label>Mata Pelajaran</label><input id="subSubject" placeholder="Mata pelajaran"></div>
+      <div><label>Alasan Guru Berhalangan</label><input id="subReason" placeholder="Contoh: Izin / Sakit / Tugas dinas"></div>
+      <div><label>Jam Mulai Mengajar</label><input type="time" id="subStart"></div>
+      <div><label>Jam Selesai Mengajar</label><input type="time" id="subEnd"></div>
+      <div><label>Jam Kedatangan Guru Pengganti (manual)</label><input type="time" id="subCome"></div>
+      <div><label>Jam Kepulangan Guru Pengganti (manual)</label><input type="time" id="subGo"></div>
+    </div>
+    <label>Keterangan Tambahan</label><textarea id="subNote" placeholder="Catatan tambahan jika diperlukan"></textarea>
+    <button class="btn btn-primary" id="saveSubstitute" style="margin-top:16px">Simpan Data Guru Pengganti</button>
+  </div>
+  <div class="panel"><div class="panel-head"><h3>Penggantian Terbaru</h3><button class="btn btn-soft" onclick="navigate('substituteRecap')">Lihat Semua →</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Guru Berhalangan</th><th>Guru Pengganti</th><th>Kelas</th><th>Jam Datang</th><th>Jam Pulang</th></tr></thead><tbody>
+    ${(initial.substitutes||[]).slice(0,8).map(r=>`<tr><td>${dateID(r.tanggal)}</td><td>${esc(r.guruBerhalangan)}</td><td>${esc(r.guruPengganti)}</td><td>${esc(r.kelas)}</td><td>${esc(r.jamDatang||'-')}</td><td>${esc(r.jamPulang||'-')}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Belum ada data penggantian guru.</td></tr>'}
+    </tbody></table></div></div>`;
+  $('saveSubstitute').addEventListener('click', async()=>{
+    const data={tanggal:$('subDate').value,kelas:$('subClass').value,guruBerhalanganId:$('subAbsent').value,guruPenggantiId:$('subReplacement').value,mataPelajaran:$('subSubject').value,alasan:$('subReason').value,jamMulai:$('subStart').value,jamSelesai:$('subEnd').value,jamDatang:$('subCome').value,jamPulang:$('subGo').value,keterangan:$('subNote').value};
+    showModal('Menyimpan Data','<p style="text-align:center">Sedang menyimpan data guru pengganti, mohon tunggu...</p>',true);
+    try{const r=await callServer('saveSubstitute',token,data);if(!r.ok)throw new Error(r.message);closeModal();toast(r.message);await refreshApp()}catch(e){showModal('Gagal Menyimpan',`<p>${esc(e.message)}</p><div class="two-actions"><button class="btn btn-soft" onclick="closeModal()">Tutup</button></div>`)}
+  });
 }
+async function renderSubstituteRecap(){
+  $('pageContent').innerHTML=`<div class="panel"><div class="panel-head"><div><h3>Filter Rekap Guru Pengganti</h3><p class="desc">Cari berdasarkan rentang tanggal atau nama guru.</p></div></div>
+    <div class="toolbar"><div class="field"><label>Dari Tanggal</label><input type="date" id="subFrom" value="${todayISO().slice(0,7)+'-01'}"></div><div class="field"><label>Sampai Tanggal</label><input type="date" id="subTo" value="${todayISO()}"></div><div class="field"><label>Nama Guru</label><input id="subSearch" placeholder="Cari nama guru"></div><button class="btn btn-primary" id="subSearchBtn">Tampilkan</button><button class="btn btn-soft" id="subExport">↓ Excel XLSX</button><button class="btn btn-dark" id="subPrint">⎙ Cetak</button></div></div>
+    <div class="panel"><div id="subSummary" class="notice">Memuat data...</div><div class="table-wrap"><table><thead><tr><th>No</th><th>Tanggal</th><th>Guru Berhalangan</th><th>Guru Pengganti</th><th>Kelas</th><th>Mapel</th><th>Jam Mengajar</th><th>Datang</th><th>Pulang</th><th>Alasan</th><th>Aksi</th></tr></thead><tbody id="subRecapBody"></tbody></table></div></div>`;
+  $('subSearchBtn').addEventListener('click',loadSubstituteRecap);
+  $('subExport').addEventListener('click',exportSubstituteXlsx);
+  $('subPrint').addEventListener('click',()=>window.print());
+  await loadSubstituteRecap();
+}
+let substituteRows=[];
+async function loadSubstituteRecap(){
+  try{
+    const r=await callServer('getSubstitutes',token,{from:$('subFrom').value,to:$('subTo').value,nama:$('subSearch').value});
+    if(!r.ok)throw new Error(r.message);substituteRows=r.rows||[];
+    $('subRecapBody').innerHTML=substituteRows.length?substituteRows.map((r,i)=>`<tr><td>${i+1}</td><td>${dateID(r.tanggal)}</td><td>${esc(r.guruBerhalangan)}</td><td>${esc(r.guruPengganti)}</td><td>${esc(r.kelas)}</td><td>${esc(r.mataPelajaran||'-')}</td><td>${esc(r.jamMulai)}–${esc(r.jamSelesai)}</td><td>${esc(r.jamDatang||'-')}</td><td>${esc(r.jamPulang||'-')}</td><td>${esc(r.alasan||'-')}</td><td>${currentUser.role==='admin'?`<button class="btn btn-danger" onclick="removeSubstitute('${r.id}')">Hapus</button>`:'-'}</td></tr>`).join(''):'<tr><td colspan="11" class="empty">Belum ada data guru pengganti.</td></tr>';
+    $('subSummary').innerHTML=`Total penugasan: <b>${substituteRows.length}</b> &nbsp; | &nbsp; Total jam penggantian: <b>${substituteRows.reduce((n,x)=>n+durationHours(x.jamMulai,x.jamSelesai),0).toFixed(1)} jam</b>`;
+  }catch(e){toast(e.message)}
+}
+function durationHours(a,b){if(!a||!b)return 0;const [ah,am]=a.split(':').map(Number),[bh,bm]=b.split(':').map(Number);return Math.max(0,(bh*60+bm-ah*60-am)/60)}
+function exportSubstituteXlsx(){
+  if(!substituteRows.length){toast('Tidak ada data untuk diekspor.');return}
+  if(!window.XLSX){toast('Pustaka Excel belum termuat.');return}
+  const data=substituteRows.map((r,i)=>({'No':i+1,'Tanggal':dateID(r.tanggal),'Guru Berhalangan':r.guruBerhalangan,'Guru Pengganti':r.guruPengganti,'Kelas':r.kelas,'Mata Pelajaran':r.mataPelajaran,'Jam Mulai':r.jamMulai,'Jam Selesai':r.jamSelesai,'Jam Datang':r.jamDatang,'Jam Pulang':r.jamPulang,'Alasan':r.alasan,'Keterangan':r.keterangan}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),'Guru Pengganti');XLSX.writeFile(wb,'Rekap_Guru_Pengganti_'+todayISO()+'.xlsx');
+}
+async function removeSubstitute(id){if(!confirm('Hapus catatan guru pengganti ini?'))return;try{const r=await callServer('deleteSubstitute',token,id);if(!r.ok)throw new Error(r.message);toast(r.message);await loadSubstituteRecap()}catch(e){toast(e.message)}}
 
-muat();
+function renderUsers(){
+  $('pageContent').innerHTML=`<div class="panel"><div class="panel-head"><div><h3>Tambah Guru / Tendik</h3><p class="desc">Buat akun baru agar PTK dapat login ke aplikasi.</p></div></div>
+    <form id="userForm"><input type="hidden" id="editId"><div class="grid2"><div><label>Nama Lengkap</label><input id="uNama" required></div><div><label>Username</label><input id="uUsername" required></div><div><label>Jabatan</label><input id="uJabatan" placeholder="Contoh: Guru Kelas / Operator" required></div><div><label>Peran</label><select id="uRole"><option value="guru">Guru</option><option value="tendik">Tenaga Kependidikan</option><option value="admin">Admin</option></select></div><div><label>Nomor HP</label><input id="uHp"></div><div><label>Email</label><input id="uEmail" type="email"></div><div><label>Password <span class="muted small">(kosongkan saat edit jika tidak diubah)</span></label><input id="uPassword" type="password"></div></div><button class="btn btn-primary" style="margin-top:17px">Simpan Data PTK</button><button class="btn btn-soft" type="button" id="resetUserForm" style="margin-top:17px">Kosongkan</button></form>
+  </div><div class="panel"><div class="panel-head"><h3>Daftar Guru dan Tendik</h3><span class="pill p-hadir">${cachedUsers.length} akun aktif</span></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Username</th><th>Jabatan</th><th>Peran</th><th>No. HP</th><th>Aksi</th></tr></thead><tbody>${cachedUsers.map(u=>`<tr><td>${esc(u.nama)}</td><td>${esc(u.username)}</td><td>${esc(u.jabatan)}</td><td>${roleLabel(u.role)}</td><td>${esc(u.noHp||'-')}</td><td><button class="btn btn-soft" onclick="editUser('${u.id}')">Edit</button> <button class="btn btn-danger" onclick="removeUser('${u.id}')">Hapus</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Belum ada data PTK.</td></tr>'}</tbody></table></div></div>`;
+  $('userForm').addEventListener('submit',saveUserForm);$('resetUserForm').addEventListener('click',resetUserForm);
+}
+function resetUserForm(){ $('userForm').reset();$('editId').value=''; }
+function editUser(id){const u=cachedUsers.find(x=>x.id===id);if(!u)return;$('editId').value=u.id;$('uNama').value=u.nama;$('uUsername').value=u.username;$('uJabatan').value=u.jabatan;$('uRole').value=u.role;$('uHp').value=u.noHp||'';$('uEmail').value=u.email||'';$('uPassword').value='';window.scrollTo({top:0,behavior:'smooth'})}
+async function saveUserForm(e){e.preventDefault();const data={id:$('editId').value,nama:$('uNama').value,username:$('uUsername').value,jabatan:$('uJabatan').value,role:$('uRole').value,noHp:$('uHp').value,email:$('uEmail').value,password:$('uPassword').value};try{const r=await callServer('saveUser',token,data);if(!r.ok)throw new Error(r.message);toast(r.message);await refreshApp()}catch(err){toast(err.message)}}
+async function removeUser(id){if(!confirm('Hapus akun PTK ini?'))return;try{const r=await callServer('deleteUser',token,id);if(!r.ok)throw new Error(r.message);toast(r.message);await refreshApp()}catch(e){toast(e.message)}}
+function renderProfile(){
+  $('pageContent').innerHTML=`<div class="panel"><h3>Profil Pengguna</h3><p class="desc">Perbarui identitas dan password akun Anda.</p><div class="grid2"><div><label>Nama Lengkap</label><input id="pNama" value="${esc(currentUser.nama)}"></div><div><label>Username</label><input id="pUsername" value="${esc(currentUser.username)}"></div><div><label>Jabatan</label><input value="${esc(currentUser.jabatan)}" disabled></div><div><label>Peran</label><input value="${roleLabel(currentUser.role)}" disabled></div><div><label>Nomor HP</label><input id="pHp" value="${esc(currentUser.noHp||'')}"></div><div><label>Email</label><input id="pEmail" type="email" value="${esc(currentUser.email||'')}"></div><div><label>Password Baru (opsional)</label><input id="pPassword" type="password" placeholder="Isi jika ingin mengganti password"></div></div><button class="btn btn-primary" id="saveProfile" style="margin-top:18px">Simpan Perubahan Profil</button></div>`;
+  $('saveProfile').addEventListener('click',async()=>{const data={nama:$('pNama').value,username:$('pUsername').value,noHp:$('pHp').value,email:$('pEmail').value,password:$('pPassword').value};try{const r=await callServer('updateProfile',token,data);if(!r.ok)throw new Error(r.message);toast(r.message);await refreshApp()}catch(e){toast(e.message)}});
+}
+function renderAnnouncements(){
+  const canPost=currentUser.role==='admin';
+  $('pageContent').innerHTML=(canPost?`<div class="panel"><h3>Buat Pengumuman</h3><label>Judul</label><input id="annTitle" placeholder="Judul pengumuman"><label>Isi Pengumuman</label><textarea id="annBody" placeholder="Tulis informasi untuk guru dan tendik..."></textarea><button class="btn btn-primary" id="postAnnouncement" style="margin-top:13px">Terbitkan Pengumuman</button></div>`:'')+`<div class="panel"><h3>Informasi Sekolah</h3>${(initial.announcements||[]).map(a=>`<div class="notice"><b>${esc(a.judul)}</b><br>${esc(a.isi)}<div class="small muted" style="margin-top:7px">${esc(a.dibuatPada||'')}</div></div>`).join('')||'<div class="empty">Belum ada pengumuman.</div>'}</div>`;
+  if(canPost)$('postAnnouncement').addEventListener('click',async()=>{try{const r=await callServer('saveAnnouncement',token,{judul:$('annTitle').value,isi:$('annBody').value});if(!r.ok)throw new Error(r.message);toast(r.message);await refreshApp()}catch(e){toast(e.message)}});
+}
+if(token){enterApp().catch(e=>{sessionStorage.removeItem('ptk_token');token='';toast(e.message)})}
 </script>
 </body>
 </html>
