@@ -1,28 +1,28 @@
 /**
  * ============================================================================
  * PORTAL ADMINISTRASI GURU - SDI HIDAYATULLAH TAMAN HUDAYA
- * Backend Google Apps Script (Code.gs)
+ * Backend Google Apps Script (Code.gs) - Mode Kedatangan & Kepulangan Manual
  * ============================================================================
- * Fitur:
- * - Penyimpanan terpusat di Google Spreadsheet (jika terhubung/di-deploy).
- * - Mode manual jam kedatangan & kepulangan (tanpa validasi GPS).
- * - Password Guru bawaan: "SDI 1028" (mendukung password kustom per guru).
- * - Password Admin: "Tahura*1028".
+ * Konfigurasi:
+ * - Password Guru bawaan : "SDI 1028" (mendukung password kustom per guru).
+ * - Password Admin       : "Tahura*1028".
+ * - Input jam datang & pulang dilakukan secara manual tanpa validasi GPS.
  */
 
 const SCRIPT_PROP = PropertiesService.getScriptProperties();
 const DEFAULT_TEACHER_PW = "SDI 1028";
 const ADMIN_PW = "Tahura*1028";
+const TIMEZONE_ID = "Asia/Makassar";
 
 const SHEET_NAMES = {
   ATTENDANCE: "Rekap_Kehadiran",
   JOURNAL: "Jurnal_Pengganti",
-  SETTINGS: "Pengaturan_Portal",
-  PASSWORDS: "Password_Guru"
+  PASSWORDS: "Password_Guru",
+  SETTINGS: "Pengaturan_Portal"
 };
 
 /**
- * Merender antarmuka web aplikasi saat URL Web App diakses.
+ * Merender halaman web aplikasi saat Web App diakses.
  */
 function doGet(e) {
   return HtmlService.createHtmlOutputFromFile("index")
@@ -32,14 +32,14 @@ function doGet(e) {
 }
 
 /**
- * Mengambil atau membuat objek Spreadsheet aktif/tersimpan.
+ * Mengambil Spreadsheet aktif atau membuat/membuka Spreadsheet database portal.
  */
 function getTargetSpreadsheet() {
   try {
     const active = SpreadsheetApp.getActiveSpreadsheet();
     if (active) return active;
   } catch (err) {
-    // Abaikan jika dijalankan dari standalone script tanpa active spreadsheet
+    // Abaikan jika skrip berdiri sendiri (standalone)
   }
 
   let ssId = SCRIPT_PROP.getProperty("PORTAL_SPREADSHEET_ID");
@@ -51,15 +51,13 @@ function getTargetSpreadsheet() {
     }
   }
 
-  if (!ssId) {
-    const created = SpreadsheetApp.create("Database Portal Administrasi SDI Hidayatullah Taman Hudaya");
-    SCRIPT_PROP.setProperty("PORTAL_SPREADSHEET_ID", created.getId());
-    return created;
-  }
+  const created = SpreadsheetApp.create("Database Portal Administrasi SDI Hidayatullah Taman Hudaya");
+  SCRIPT_PROP.setProperty("PORTAL_SPREADSHEET_ID", created.getId());
+  return created;
 }
 
 /**
- * Memastikan sheet dengan nama dan header tertentu tersedia.
+ * Memastikan sheet beserta baris header-nya tersedia.
  */
 function ensureSheet(ss, sheetName, headers) {
   let sheet = ss.getSheetByName(sheetName);
@@ -74,7 +72,7 @@ function ensureSheet(ss, sheetName, headers) {
 }
 
 /**
- * Normalisasi teks nama untuk pencocokan yang konsisten.
+ * Normalisasi kunci nama untuk pencocokan konsisten.
  */
 function normalizeNameKey(text) {
   return String(text || "")
@@ -84,14 +82,14 @@ function normalizeNameKey(text) {
 }
 
 /**
- * Normalisasi password (mengabaikan spasi dan huruf besar/kecil).
+ * Normalisasi password (mengabaikan spasi berlebih dan huruf kapital).
  */
 function normalizePassword(pw) {
   return String(pw || "").replace(/\s+/g, "").toLowerCase();
 }
 
 /**
- * Mengambil password tersimpan untuk guru tertentu (jika sudah pernah diganti).
+ * Mengambil password kustom guru dari sheet Password_Guru bila sudah pernah diubah.
  */
 function getCustomTeacherPassword(teacherName) {
   try {
@@ -140,9 +138,7 @@ function verifyPortalLogin(payload) {
       return { ok: false, message: "Nama lengkap wajib diisi." };
     }
 
-    const customPw = getCustomTeacherPassword(teacherName);
-    const expectedPw = customPw || DEFAULT_TEACHER_PW;
-
+    const expectedPw = getCustomTeacherPassword(teacherName) || DEFAULT_TEACHER_PW;
     if (normalizePassword(rawPass) !== normalizePassword(expectedPw)) {
       return { ok: false, message: "Password salah!" };
     }
@@ -159,7 +155,7 @@ function verifyPortalLogin(payload) {
 }
 
 /**
- * Mengganti password guru dan menyimpannya ke sheet Password_Guru.
+ * Memperbarui password guru dan menyimpannya ke sheet Password_Guru.
  */
 function updateTeacherPassword(payload) {
   try {
@@ -188,7 +184,7 @@ function updateTeacherPassword(payload) {
     ]);
 
     const key = normalizeNameKey(name);
-    const nowStr = Utilities.formatDate(new Date(), "Asia/Makassar", "yyyy-MM-dd HH:mm:ss");
+    const nowStr = Utilities.formatDate(new Date(), TIMEZONE_ID, "yyyy-MM-dd HH:mm:ss");
     const rows = sheet.getDataRange().getValues();
     let foundRow = -1;
 
@@ -212,7 +208,7 @@ function updateTeacherPassword(payload) {
 }
 
 /**
- * Menyimpan data kehadiran manual (tanpa GPS) ke Google Spreadsheet.
+ * Menyimpan atau memperbarui data kehadiran manual (kedatangan & kepulangan isi manual).
  */
 function saveManualAttendance(entry) {
   try {
@@ -228,25 +224,25 @@ function saveManualAttendance(entry) {
       "Keterangan"
     ]);
 
-    const nowStr = Utilities.formatDate(new Date(), "Asia/Makassar", "yyyy-MM-dd HH:mm:ss");
-    const dateKey = String(entry.dateKey || "").trim();
-    const name = String(entry.name || "").trim();
-    const role = String(entry.role || "").trim();
-    const timeIn = String(entry.timeIn || "").trim();
-    const timeOut = String(entry.timeOut || "").trim();
-    const status = String(entry.status || "Hadir").trim();
-    const note = String(entry.note || "").trim();
+    const nowStr = Utilities.formatDate(new Date(), TIMEZONE_ID, "yyyy-MM-dd HH:mm:ss");
+    const dateKey = String((entry && entry.dateKey) || "").trim();
+    const name = String((entry && entry.name) || "").trim();
+    const role = String((entry && entry.role) || "").trim();
+    const timeIn = String((entry && entry.timeIn) || "").trim();
+    const timeOut = String((entry && entry.timeOut) || "").trim();
+    const status = String((entry && entry.status) || "Hadir").trim();
+    const note = String((entry && entry.note) || "").trim();
 
     if (!name || !dateKey) {
       return { ok: false, message: "Nama dan tanggal wajib diisi." };
     }
 
     const data = sheet.getDataRange().getValues();
+    const normTarget = normalizeNameKey(name);
     let targetRow = -1;
-    const normTargetName = normalizeNameKey(name);
 
     for (let i = 1; i < data.length; i++) {
-      if (String(data[i][1] || "") === dateKey && normalizeNameKey(data[i][2]) === normTargetName) {
+      if (String(data[i][1] || "") === dateKey && normalizeNameKey(data[i][2]) === normTarget) {
         targetRow = i + 1;
         break;
       }
@@ -266,7 +262,7 @@ function saveManualAttendance(entry) {
 }
 
 /**
- * Menyimpan entri Jurnal Guru Pengganti ke Google Spreadsheet.
+ * Menyimpan atau memperbarui entri Jurnal Guru Pengganti ke sheet Jurnal_Pengganti.
  */
 function saveSubstituteJournal(entry) {
   try {
@@ -288,23 +284,23 @@ function saveSubstituteJournal(entry) {
       "Pengesahan_Lain"
     ]);
 
-    const id = String(entry.id || Date.now());
-    const nowStr = Utilities.formatDate(new Date(), "Asia/Makassar", "yyyy-MM-dd HH:mm:ss");
+    const id = String((entry && entry.id) || Date.now());
+    const nowStr = Utilities.formatDate(new Date(), TIMEZONE_ID, "yyyy-MM-dd HH:mm:ss");
     const rowValues = [
       id,
       nowStr,
-      String(entry.tanggal || ""),
-      String(entry.jamKe || ""),
-      String(entry.kelas || ""),
-      String(entry.mapel || ""),
-      String(entry.guruUtama || ""),
-      String(entry.guruPengganti || ""),
-      String(entry.materi || ""),
-      String(entry.absensi || "Nihil"),
-      String(entry.catatan || ""),
-      String(entry.statusTugas || "Dikumpulkan Hari Ini"),
-      String(entry.tindakLanjut || ""),
-      String(entry.pengesahanLain || "")
+      String((entry && entry.tanggal) || ""),
+      String((entry && entry.jamKe) || ""),
+      String((entry && entry.kelas) || ""),
+      String((entry && entry.mapel) || ""),
+      String((entry && entry.guruUtama) || ""),
+      String((entry && entry.guruPengganti) || ""),
+      String((entry && entry.materi) || ""),
+      String((entry && entry.absensi) || "Nihil"),
+      String((entry && entry.catatan) || ""),
+      String((entry && entry.statusTugas) || "Dikumpulkan Hari Ini"),
+      String((entry && entry.tindakLanjut) || ""),
+      String((entry && entry.pengesahanLain) || "")
     ];
 
     const data = sheet.getDataRange().getValues();
@@ -329,7 +325,7 @@ function saveSubstituteJournal(entry) {
 }
 
 /**
- * Menghapus entri Jurnal Guru Pengganti berdasarkan ID.
+ * Menghapus satu entri Jurnal Guru Pengganti berdasarkan ID.
  */
 function deleteSubstituteJournal(id) {
   try {
