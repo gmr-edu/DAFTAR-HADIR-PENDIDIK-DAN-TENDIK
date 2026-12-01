@@ -177,6 +177,7 @@ function formatCellTime_(val) {
     return Utilities.formatDate(val, TZ_NAME, "HH:mm");
   }
   const s = String(val).trim();
+  if (!s) return "";
   const m = s.match(/^(\d{1,2}:\d{2})/);
   if (!m) return s;
   const parts = m[1].split(":");
@@ -315,25 +316,22 @@ function apiRecordAttendance_(payload) {
 
     const now = new Date();
     const todayKey = Utilities.formatDate(now, TZ_NAME, "yyyy-MM-dd");
-    const nowTime = Utilities.formatDate(now, TZ_NAME, "HH:mm");
     const stampStr = Utilities.formatDate(now, TZ_NAME, "yyyy-MM-dd HH:mm:ss");
 
     const isAdmin = payload && payload.role === "admin" && String(payload.adminPin || "") === ADMIN_PIN;
-    const dateKey = isAdmin && payload.dateKey ? formatCellDate_(payload.dateKey) : todayKey;
+    const dateKey = (isAdmin && payload.dateKey) ? formatCellDate_(payload.dateKey) : todayKey;
     const dayName = getDayNameIndo_(dateKey);
     const roleTitle = String((payload && payload.roleTitle) || "Pendidik / Tendik").trim();
     const status = String((payload && payload.status) || "Hadir").trim();
     const note = String((payload && payload.note) || "").trim();
 
+    // Jam datang & jam pulang selalu mengikuti input manual yang dikirim
+    const finalTimeIn = payload.timeIn !== undefined ? formatCellTime_(payload.timeIn) : "";
+    const finalTimeOut = payload.timeOut !== undefined ? formatCellTime_(payload.timeOut) : "";
+
     const { hadirSheet } = getSheets_();
     const lastRow = hadirSheet.getLastRow();
     let targetRow = -1;
-    let existing = {
-      timeIn: "",
-      timeOut: "",
-      status: "Hadir",
-      note: ""
-    };
 
     if (lastRow >= 2) {
       const rows = hadirSheet.getRange(2, 1, lastRow - 1, 9).getValues();
@@ -342,37 +340,9 @@ function apiRecordAttendance_(payload) {
         const rName = String(rows[i][2] || "").trim();
         if (rDate === dateKey && normalizeNameKey_(rName) === normalizeNameKey_(officialName)) {
           targetRow = i + 2;
-          existing = {
-            timeIn: formatCellTime_(rows[i][4]),
-            timeOut: formatCellTime_(rows[i][5]),
-            status: String(rows[i][6] || "Hadir").trim(),
-            note: String(rows[i][7] || "").trim()
-          };
           break;
         }
       }
-    }
-
-    let finalTimeIn = existing.timeIn;
-    let finalTimeOut = existing.timeOut;
-    let autoAction = "dicatat";
-
-    if (isAdmin && (payload.timeIn !== undefined || payload.timeOut !== undefined)) {
-      finalTimeIn = payload.timeIn !== undefined ? formatCellTime_(payload.timeIn) : existing.timeIn;
-      finalTimeOut = payload.timeOut !== undefined ? formatCellTime_(payload.timeOut) : existing.timeOut;
-      autoAction = "diperbarui oleh Admin";
-    } else if (status === "Hadir") {
-      if (!finalTimeIn) {
-        finalTimeIn = nowTime;
-        autoAction = "Jam Datang otomatis " + nowTime;
-      } else {
-        finalTimeOut = nowTime;
-        autoAction = "Jam Pulang otomatis " + nowTime;
-      }
-    } else {
-      finalTimeIn = "";
-      finalTimeOut = "";
-      autoAction = "Status " + status;
     }
 
     const rowValues = [
@@ -395,7 +365,7 @@ function apiRecordAttendance_(payload) {
 
     return {
       ok: true,
-      message: officialName + " (" + autoAction + ") berhasil tersimpan.",
+      message: officialName + " (" + status + ") berhasil tersimpan.",
       records: getAllAttendanceRows_()
     };
   } finally {
