@@ -37,7 +37,7 @@
       </div>
       <p class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700 text-center">SDI Hidayatullah Taman Hudaya</p>
       <h1 class="text-lg sm:text-xl font-extrabold text-blue-950 text-center mt-0.5">Daftar Hadir Pendidik &amp; Tendik</h1>
-      <p class="text-xs text-slate-500 text-center mt-1 mb-4">14 Personel • Jam Manual • Tanpa GPS • HP &amp; Laptop</p>
+      <p class="text-xs text-slate-500 text-center mt-1 mb-4">14 Personel • Jam Diketik Manual • Tanpa Waktu Otomatis</p>
 
       <div class="grid grid-cols-2 gap-1.5 p-1 bg-sky-50 rounded-2xl border border-sky-200 mb-4">
         <button type="button" id="tabModeGuru" onclick="setLoginMode('guru')" class="py-2 rounded-xl text-xs font-extrabold bg-blue-800 text-white shadow">👩‍🏫 Masuk Guru / Tendik</button>
@@ -109,8 +109,8 @@
       <section class="bg-white rounded-3xl shadow-md border border-sky-200 p-5 sm:p-7">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-5">
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-blue-950">Absensi Manual (Tanpa GPS)</h2>
-            <p class="text-xs text-slate-500">Isi jam kedatangan dan jam kepulangan secara manual sesuai waktu kehadiran.</p>
+            <h2 class="text-base sm:text-lg font-extrabold text-blue-950">Absensi Manual (Ketik Jam Sendiri)</h2>
+            <p class="text-xs text-slate-500">Ketik jam kedatangan dan jam kepulangan manual (format HH:mm, misal 07:15 atau 14:00). Sistem tidak mengisi jam otomatis.</p>
           </div>
           <span id="liveDateBadge" class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-extrabold text-blue-950">
             📅 ----/--/--
@@ -152,12 +152,12 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-sky-50/70 border border-sky-200">
             <div>
-              <label for="absenTimeIn" class="block text-xs font-extrabold text-blue-950 mb-1">Jam Kedatangan (Manual)</label>
-              <input type="time" id="absenTimeIn" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-white text-sm font-extrabold text-blue-950 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <label for="absenTimeIn" class="block text-xs font-extrabold text-blue-950 mb-1">Jam Kedatangan (Ketik Manual, HH:mm)</label>
+              <input type="text" id="absenTimeIn" inputmode="numeric" maxlength="5" placeholder="Contoh: 07:15" pattern="^([01]\d|2[0-3]):[0-5]\d$" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-white text-sm font-extrabold text-blue-950 focus:outline-none focus:ring-2 focus:ring-sky-500" />
             </div>
             <div>
-              <label for="absenTimeOut" class="block text-xs font-extrabold text-emerald-900 mb-1">Jam Kepulangan (Manual)</label>
-              <input type="time" id="absenTimeOut" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-white text-sm font-extrabold text-emerald-700 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <label for="absenTimeOut" class="block text-xs font-extrabold text-emerald-900 mb-1">Jam Kepulangan (Ketik Manual, HH:mm)</label>
+              <input type="text" id="absenTimeOut" inputmode="numeric" maxlength="5" placeholder="Contoh: 14:00" pattern="^([01]\d|2[0-3]):[0-5]\d$" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-white text-sm font-extrabold text-emerald-700 focus:outline-none focus:ring-2 focus:ring-sky-500" />
             </div>
           </div>
 
@@ -202,7 +202,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-blue-950">📊 Dashboard Otomatis Admin (14 Pendidik &amp; Tendik)</h2>
-            <p class="text-xs text-slate-500">Jam datang &amp; pulang bisa diedit manual per baris lalu otomatis tersimpan ke Spreadsheet.</p>
+            <p class="text-xs text-slate-500">Ketik jam datang &amp; pulang secara manual per baris (format HH:mm), lalu klik Simpan untuk menyimpan ke Spreadsheet.</p>
           </div>
           <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow">
             🖨️ Cetak / Simpan PDF
@@ -229,7 +229,7 @@
       <section class="bg-white rounded-3xl shadow-md border border-sky-200 overflow-hidden">
         <div class="p-4 sm:p-5 bg-blue-950 text-white flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm sm:text-base font-extrabold">👥 Status Kehadiran 14 Pendidik &amp; Tendik (Edit Jam Manual)</h3>
+            <h3 class="text-sm sm:text-base font-extrabold">👥 Status Kehadiran 14 Pendidik &amp; Tendik (Ketik Jam Manual)</h3>
             <p id="adminDateSubtitle" class="text-xs text-sky-200">-</p>
           </div>
           <div id="adminCountsBadges" class="flex flex-wrap gap-2 text-xs font-extrabold"></div>
@@ -282,7 +282,7 @@
 
   <script>
     // TEMPEL WEB APP URL DARI GOOGLE APPS SCRIPT DI BAWAH INI:
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwGuFAd4JVOYPxmUixUoaDSjn49xB5gfTe_Ri56lwBLCOtM1tiZhVc0_AWH4wqybosB/exec";
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzExTHFRQxEMtXRD8iaeQjAQfWDwrFBool8_9zM-ju5Jb3SBVA8BvRdoePZo19cl23c/exec";
     const ADMIN_PASSWORD = "Tahura*1028";
     const DEFAULT_TEACHER_PASSWORD = "SDI1028";
 
@@ -323,10 +323,16 @@
 
     let loginMode = "guru";
 
+    /**
+     * Normalizes text for case-insensitive key comparisons.
+     */
     function normKey(s) {
       return String(s || "").toLowerCase().replace(/[‘’`´']/g, "").replace(/[^a-z0-9]/g, "");
     }
 
+    /**
+     * Escapes special HTML characters to prevent XSS.
+     */
     function esc(s) {
       return String(s ?? "")
         .replace(/&/g, "&amp;")
@@ -335,24 +341,43 @@
         .replace(/"/g, "&quot;");
     }
 
-    function formatHHmm(val) {
-      const s = String(val || "").trim();
-      if (!s) return "";
-      const m = s.match(/^(\d{1,2}):(\d{2})$/);
-      if (!m) return s;
-      const h = Math.min(23, Math.max(0, parseInt(m[1], 10)));
-      const min = Math.min(59, Math.max(0, parseInt(m[2], 10)));
-      return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+    /**
+     * Parses and formats manual time entry into HH:mm (or dot-separated input converted to HH:mm).
+     * Never substitutes current system time.
+     */
+    function parseManualTime(val) {
+      const raw = String(val || "").trim();
+      if (!raw) return { ok: true, value: "" };
+      const normalized = raw.replace(/\./g, ":");
+      const m = normalized.match(/^(\d{1,2}):(\d{1,2})$/);
+      if (!m) {
+        return { ok: false, value: raw };
+      }
+      const h = parseInt(m[1], 10);
+      const min = parseInt(m[2], 10);
+      if (isNaN(h) || isNaN(min) || h < 0 || h > 23 || min < 0 || min > 59) {
+        return { ok: false, value: raw };
+      }
+      return {
+        ok: true,
+        value: `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`
+      };
     }
 
+    /**
+     * Displays a temporary toast message at the bottom right.
+     */
     function showToast(msg) {
       const box = document.getElementById("toast");
       document.getElementById("toastMsg").textContent = msg;
       box.classList.remove("hidden");
       clearTimeout(window._t);
-      window._t = setTimeout(() => box.classList.add("hidden"), 2800);
+      window._t = setTimeout(() => box.classList.add("hidden"), 3000);
     }
 
+    /**
+     * Returns today's date key (YYYY-MM-DD) for date filters and daily matching.
+     */
     function getTodayDateKey() {
       try {
         const parts = new Intl.DateTimeFormat("en-CA", {
@@ -408,6 +433,9 @@
       return found || "";
     }
 
+    /**
+     * Local fallback storage when WEB_APP_URL is not configured.
+     */
     function localFallbackServer_(action, payload) {
       const state = loadLocalState_();
 
@@ -480,8 +508,8 @@
           dateKey,
           name: official,
           role: String((payload && payload.roleTitle) || "Pendidik / Tendik").trim(),
-          timeIn: formatHHmm(payload.timeIn || ""),
-          timeOut: formatHHmm(payload.timeOut || ""),
+          timeIn: parseManualTime(payload.timeIn || "").value,
+          timeOut: parseManualTime(payload.timeOut || "").value,
           status: String((payload && payload.status) || "Hadir").trim(),
           note: String((payload && payload.note) || "").trim()
         };
@@ -514,6 +542,9 @@
       return { ok: false, message: "Aksi tidak dikenali." };
     }
 
+    /**
+     * Executes an API call against Google Apps Script or local storage fallback.
+     */
     async function runServer(action, payload) {
       if (!isServerConfigured()) {
         return localFallbackServer_(action, payload);
@@ -529,6 +560,9 @@
       return await response.json();
     }
 
+    /**
+     * Switches login form between Teacher/Staff and Admin modes.
+     */
     function setLoginMode(mode) {
       loginMode = mode;
       const isGuru = mode === "guru";
@@ -544,6 +578,9 @@
       document.getElementById("loginPassInput").value = "";
     }
 
+    /**
+     * Submits login credentials.
+     */
     async function handleLogin(e) {
       e.preventDefault();
       const name = document.getElementById("loginNameInput").value.trim();
@@ -582,6 +619,9 @@
       }
     }
 
+    /**
+     * Submits a teacher password change request.
+     */
     async function handleChangePassword() {
       const name = document.getElementById("cpwName").value.trim();
       const oldPassword = document.getElementById("cpwOld").value;
@@ -610,6 +650,9 @@
       }
     }
 
+    /**
+     * Initializes the main application UI after successful login.
+     */
     function enterAppShell() {
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
@@ -649,6 +692,9 @@
       }
     }
 
+    /**
+     * Logs out of the current session and returns to the login screen.
+     */
     function logoutSession() {
       session.role = "";
       session.name = "";
@@ -658,6 +704,9 @@
       document.getElementById("loginPassInput").value = "";
     }
 
+    /**
+     * Switches between daily attendance and admin dashboard views.
+     */
     function switchView(viewName) {
       const isAdminView = viewName === "admin" && session.role === "admin";
       document.getElementById("viewAbsen").classList.toggle("hidden", isAdminView);
@@ -676,6 +725,9 @@
       }
     }
 
+    /**
+     * Populates form inputs from any existing record for the selected person and date.
+     */
     function fillFormFromExistingRecord() {
       const todayKey = getTodayDateKey();
       const targetName = document.getElementById("absenName").value.trim() || session.name;
@@ -695,8 +747,28 @@
       }
     }
 
+    /**
+     * Validates and submits manual attendance from the daily form.
+     */
     async function handleSubmitAttendance(e) {
       e.preventDefault();
+      const rawIn = document.getElementById("absenTimeIn").value;
+      const rawOut = document.getElementById("absenTimeOut").value;
+      const parsedIn = parseManualTime(rawIn);
+      const parsedOut = parseManualTime(rawOut);
+
+      if (!parsedIn.ok) {
+        showToast("Format Jam Kedatangan tidak valid. Gunakan HH:mm (contoh: 07:15).");
+        return;
+      }
+      if (!parsedOut.ok) {
+        showToast("Format Jam Kepulangan tidak valid. Gunakan HH:mm (contoh: 14:00).");
+        return;
+      }
+
+      document.getElementById("absenTimeIn").value = parsedIn.value;
+      document.getElementById("absenTimeOut").value = parsedOut.value;
+
       const btn = document.getElementById("saveAbsenBtn");
       btn.disabled = true;
       btn.textContent = "Menyimpan...";
@@ -706,8 +778,8 @@
         adminPin: session.adminPin,
         name: document.getElementById("absenName").value.trim(),
         roleTitle: document.getElementById("absenRole").value.trim(),
-        timeIn: formatHHmm(document.getElementById("absenTimeIn").value),
-        timeOut: formatHHmm(document.getElementById("absenTimeOut").value),
+        timeIn: parsedIn.value,
+        timeOut: parsedOut.value,
         status: document.getElementById("absenStatus").value,
         note: document.getElementById("absenNote").value.trim()
       };
@@ -733,6 +805,9 @@
       }
     }
 
+    /**
+     * Saves manual inline edits from an admin table row.
+     */
     async function adminInlineSaveRow(dateKey, staffName) {
       const safeId = normKey(staffName);
       const roleEl = document.getElementById(`role-${safeId}`);
@@ -741,10 +816,20 @@
       const statusEl = document.getElementById(`st-${safeId}`);
       const noteEl = document.getElementById(`nt-${safeId}`);
 
-      const cleanIn = formatHHmm(inEl ? inEl.value : "");
-      const cleanOut = formatHHmm(outEl ? outEl.value : "");
-      if (inEl) inEl.value = cleanIn;
-      if (outEl) outEl.value = cleanOut;
+      const parsedIn = parseManualTime(inEl ? inEl.value : "");
+      const parsedOut = parseManualTime(outEl ? outEl.value : "");
+
+      if (!parsedIn.ok) {
+        showToast(`Format Jam Datang (${staffName}) harus HH:mm.`);
+        return;
+      }
+      if (!parsedOut.ok) {
+        showToast(`Format Jam Pulang (${staffName}) harus HH:mm.`);
+        return;
+      }
+
+      if (inEl) inEl.value = parsedIn.value;
+      if (outEl) outEl.value = parsedOut.value;
 
       const existing = session.records.find(
         r => r.dateKey === dateKey && normKey(r.name) === safeId
@@ -756,8 +841,8 @@
         dateKey: dateKey,
         name: staffName,
         roleTitle: (roleEl ? roleEl.value.trim() : "") || (existing ? existing.role : "Pendidik / Tendik"),
-        timeIn: cleanIn,
-        timeOut: cleanOut,
+        timeIn: parsedIn.value,
+        timeOut: parsedOut.value,
         status: statusEl ? statusEl.value : (existing ? existing.status : "Hadir"),
         note: noteEl ? noteEl.value.trim() : (existing ? existing.note : "")
       };
@@ -778,6 +863,9 @@
       }
     }
 
+    /**
+     * Refreshes records and settings from the server.
+     */
     async function syncNow() {
       try {
         const res = await runServer("getDashboard", {
@@ -798,6 +886,9 @@
       }
     }
 
+    /**
+     * Renders the daily attendance table for the current date.
+     */
     function renderTodayTable() {
       const todayKey = getTodayDateKey();
       const tbody = document.getElementById("todayTableBody");
@@ -824,6 +915,9 @@
       `).join("");
     }
 
+    /**
+     * Renders both the daily 14-staff table and the monthly summary for Admin.
+     */
     function renderAdminView() {
       const selectedDate = document.getElementById("adminDateFilter").value || getTodayDateKey();
       const monthIdx = Number(document.getElementById("adminMonthFilter").value || 0);
@@ -856,18 +950,18 @@
               <input id="role-${safeId}" type="text" value="${esc(rec ? rec.role : "")}" placeholder="Jabatan..." class="w-32 px-2 py-1 rounded-lg border border-sky-200 text-xs font-semibold bg-white" />
             </td>
             <td class="py-2 px-2 text-center">
-              <input id="in-${safeId}" type="time" value="${esc(rec ? rec.timeIn : "")}" onchange="adminInlineSaveRow('${esc(selectedDate)}', '${esc(staffName)}')" class="px-2 py-1 rounded-lg border border-sky-200 text-center text-xs font-extrabold text-blue-900 bg-white" />
+              <input id="in-${safeId}" type="text" inputmode="numeric" maxlength="5" placeholder="HH:mm" value="${esc(rec ? rec.timeIn : "")}" class="w-20 px-2 py-1 rounded-lg border border-sky-200 text-center text-xs font-extrabold text-blue-900 bg-white" />
             </td>
             <td class="py-2 px-2 text-center">
-              <input id="out-${safeId}" type="time" value="${esc(rec ? rec.timeOut : "")}" onchange="adminInlineSaveRow('${esc(selectedDate)}', '${esc(staffName)}')" class="px-2 py-1 rounded-lg border border-sky-200 text-center text-xs font-extrabold text-emerald-700 bg-white" />
+              <input id="out-${safeId}" type="text" inputmode="numeric" maxlength="5" placeholder="HH:mm" value="${esc(rec ? rec.timeOut : "")}" class="w-20 px-2 py-1 rounded-lg border border-sky-200 text-center text-xs font-extrabold text-emerald-700 bg-white" />
             </td>
             <td class="py-2 px-2 text-center">
-              <select id="st-${safeId}" onchange="adminInlineSaveRow('${esc(selectedDate)}', '${esc(staffName)}')" class="px-2 py-1 rounded-lg border border-sky-200 text-xs font-bold bg-white">
+              <select id="st-${safeId}" class="px-2 py-1 rounded-lg border border-sky-200 text-xs font-bold bg-white">
                 ${statusOpts}
               </select>
             </td>
             <td class="py-2 px-2">
-              <input id="nt-${safeId}" type="text" value="${esc(rec ? rec.note : "")}" placeholder="Keterangan..." onchange="adminInlineSaveRow('${esc(selectedDate)}', '${esc(staffName)}')" class="w-32 px-2 py-1 rounded-lg border border-sky-200 text-xs bg-white" />
+              <input id="nt-${safeId}" type="text" value="${esc(rec ? rec.note : "")}" placeholder="Keterangan..." class="w-32 px-2 py-1 rounded-lg border border-sky-200 text-xs bg-white" />
             </td>
             <td class="no-print py-2 px-2 text-center whitespace-nowrap">
               <button type="button" onclick="adminInlineSaveRow('${esc(selectedDate)}', '${esc(staffName)}')" class="px-2.5 py-1 rounded-lg bg-blue-800 hover:bg-blue-900 text-white font-bold text-xs">
@@ -880,7 +974,7 @@
       }).join("");
 
       document.getElementById("adminDailyStatusBody").innerHTML = dailyHtml;
-      document.getElementById("adminDateSubtitle").textContent = `Tanggal Pantauan: ${selectedDate} • Isi/ubah Jam Datang & Jam Pulang manual lalu klik Simpan`;
+      document.getElementById("adminDateSubtitle").textContent = `Tanggal Pantauan: ${selectedDate} • Ketik Jam Datang & Jam Pulang manual (HH:mm) lalu klik Simpan`;
       document.getElementById("adminCountsBadges").innerHTML = `
         <span class="px-3 py-1 rounded-full bg-emerald-500 text-white">Sudah Tercatat: ${hadirCount} / ${session.staffList.length}</span>
         <span class="px-3 py-1 rounded-full bg-rose-500 text-white">Belum Absen: ${belumCount}</span>
@@ -916,6 +1010,9 @@
       document.getElementById("adminMonthlyBody").innerHTML = monthlyHtml;
     }
 
+    /**
+     * Deletes an attendance record for a given date and staff member (Admin only).
+     */
     async function adminDeleteRow(dateKey, name) {
       try {
         const res = await runServer("deleteAttendance", {
@@ -936,6 +1033,9 @@
       }
     }
 
+    /**
+     * Populates static select/datalist controls on initial page load.
+     */
     function initPage() {
       const dl = document.getElementById("staffDatalist");
       dl.innerHTML = STAFF_14.map(n => `<option value="${esc(n)}"></option>`).join("");
