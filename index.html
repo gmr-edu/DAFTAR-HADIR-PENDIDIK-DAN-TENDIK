@@ -282,7 +282,9 @@
 
   <script>
     // TEMPEL WEB APP URL DARI GOOGLE APPS SCRIPT DI BAWAH INI:
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwi2uNZTyLGozwGbkHCmgauthSi1P5_PBe27zbiKdueuJ3zt8zRhblh47t1RMUaxbkY/exec";
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzgCdbuY1zX7xIf945PGOac0RsEx9iWgs86Ur_dZSnjB9JmLjVlTnZZWt9BtEfoBG8n/exec";
+    const ADMIN_PASSWORD = "Tahura*1028";
+    const DEFAULT_TEACHER_PASSWORD = "SDI1028";
 
     const STAFF_14 = [
       "Naily Magfiroh, S.Pd., Gr.",
@@ -368,9 +370,153 @@
       }
     }
 
+    function isServerConfigured() {
+      return Boolean(WEB_APP_URL && !WEB_APP_URL.includes("PASTE_WEB_APP_URL") && WEB_APP_URL.startsWith("http"));
+    }
+
+    function loadLocalState_() {
+      try {
+        const raw = localStorage.getItem("absensi_tahura_v2");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            records: Array.isArray(parsed.records) ? parsed.records : [],
+            passwords: parsed.passwords && typeof parsed.passwords === "object" ? parsed.passwords : {}
+          };
+        }
+      } catch (e) {}
+      return { records: [], passwords: {} };
+    }
+
+    function saveLocalState_(state) {
+      try {
+        localStorage.setItem("absensi_tahura_v2", JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function resolveStaffName_(inputName) {
+      const raw = String(inputName || "").trim();
+      if (!raw) return "";
+      const fullK = normKey(raw);
+      const baseK = normKey(raw.split(",")[0]);
+      if (!baseK) return "";
+      const found = STAFF_14.find(item => {
+        const iFull = normKey(item);
+        const iBase = normKey(item.split(",")[0]);
+        return fullK === iFull || baseK === iBase || iFull.startsWith(baseK) || fullK.startsWith(iBase);
+      });
+      return found || "";
+    }
+
+    function localFallbackServer_(action, payload) {
+      const state = loadLocalState_();
+
+      if (action === "login") {
+        const mode = (payload && payload.mode) || "guru";
+        const pass = String((payload && payload.password) || "").trim();
+
+        if (mode === "admin") {
+          if (pass !== ADMIN_PASSWORD) {
+            return { ok: false, message: "Password Admin salah." };
+          }
+          return {
+            ok: true,
+            role: "admin",
+            name: "Admin",
+            staffList: STAFF_14,
+            settings: session.settings,
+            records: state.records
+          };
+        }
+
+        const official = resolveStaffName_(payload && payload.name);
+        if (!official) {
+          return { ok: false, message: "Nama tidak terdaftar dalam 14 pendidik & tendik." };
+        }
+        const expected = state.passwords[normKey(official)] || DEFAULT_TEACHER_PASSWORD;
+        if (pass.toLowerCase().replace(/\s+/g, "") !== expected.toLowerCase().replace(/\s+/g, "")) {
+          return { ok: false, message: "Password guru salah." };
+        }
+        return {
+          ok: true,
+          role: "guru",
+          name: official,
+          staffList: STAFF_14,
+          settings: session.settings,
+          records: state.records
+        };
+      }
+
+      if (action === "changePassword") {
+        const official = resolveStaffName_(payload && payload.name);
+        if (!official) return { ok: false, message: "Nama guru/tendik tidak ditemukan." };
+        const oldPw = String((payload && payload.oldPassword) || "").trim();
+        const newPw = String((payload && payload.newPassword) || "").trim();
+        if (newPw.length < 4) return { ok: false, message: "Password baru minimal 4 karakter." };
+        const curPw = state.passwords[normKey(official)] || DEFAULT_TEACHER_PASSWORD;
+        if (oldPw.toLowerCase().replace(/\s+/g, "") !== curPw.toLowerCase().replace(/\s+/g, "")) {
+          return { ok: false, message: "Password lama salah." };
+        }
+        state.passwords[normKey(official)] = newPw;
+        saveLocalState_(state);
+        return { ok: true, message: "Password berhasil diperbarui." };
+      }
+
+      if (action === "getDashboard") {
+        return {
+          ok: true,
+          staffList: STAFF_14,
+          settings: session.settings,
+          records: state.records
+        };
+      }
+
+      if (action === "recordAttendance") {
+        const official = resolveStaffName_(payload && payload.name);
+        if (!official) return { ok: false, message: "Nama pendidik/tendik tidak valid." };
+        const isAdmin = payload && payload.role === "admin" && String(payload.adminPin || "").trim() === ADMIN_PASSWORD;
+        const dateKey = (isAdmin && payload.dateKey) ? String(payload.dateKey).slice(0, 10) : getTodayDateKey();
+        const entry = {
+          dateKey,
+          name: official,
+          role: String((payload && payload.roleTitle) || "Pendidik / Tendik").trim(),
+          timeIn: formatHHmm(payload.timeIn || ""),
+          timeOut: formatHHmm(payload.timeOut || ""),
+          status: String((payload && payload.status) || "Hadir").trim(),
+          note: String((payload && payload.note) || "").trim()
+        };
+
+        const idx = state.records.findIndex(r => r.dateKey === dateKey && normKey(r.name) === normKey(official));
+        if (idx >= 0) {
+          state.records[idx] = entry;
+        } else {
+          state.records.push(entry);
+        }
+        saveLocalState_(state);
+        return {
+          ok: true,
+          message: `${official} (${entry.status}) berhasil tersimpan.`,
+          records: state.records
+        };
+      }
+
+      if (action === "deleteAttendance") {
+        if (!payload || payload.role !== "admin" || String(payload.adminPin || "").trim() !== ADMIN_PASSWORD) {
+          return { ok: false, message: "Hanya Admin yang dapat menghapus data." };
+        }
+        const tDate = String(payload.dateKey || "").slice(0, 10);
+        const tName = normKey(payload.name);
+        state.records = state.records.filter(r => !(r.dateKey === tDate && normKey(r.name) === tName));
+        saveLocalState_(state);
+        return { ok: true, message: "Data kehadiran berhasil dihapus.", records: state.records };
+      }
+
+      return { ok: false, message: "Aksi tidak dikenali." };
+    }
+
     async function runServer(action, payload) {
-      if (!WEB_APP_URL || WEB_APP_URL.includes("PASTE_WEB_APP_URL")) {
-        throw new Error("Isi terlebih dahulu WEB_APP_URL di file index.html dengan link Web App Apps Script Anda.");
+      if (!isServerConfigured()) {
+        return localFallbackServer_(action, payload);
       }
       const response = await fetch(WEB_APP_URL, {
         method: "POST",
@@ -401,7 +547,7 @@
     async function handleLogin(e) {
       e.preventDefault();
       const name = document.getElementById("loginNameInput").value.trim();
-      const password = document.getElementById("loginPassInput").value;
+      const password = document.getElementById("loginPassInput").value.trim();
       const errEl = document.getElementById("loginError");
       const btn = document.getElementById("loginBtn");
 
@@ -422,7 +568,7 @@
 
         session.role = res.role;
         session.name = res.name;
-        session.adminPin = loginMode === "admin" ? password.trim() : "";
+        session.adminPin = loginMode === "admin" ? password : "";
         session.staffList = res.staffList || STAFF_14;
         session.settings = res.settings || session.settings;
         session.records = res.records || [];
