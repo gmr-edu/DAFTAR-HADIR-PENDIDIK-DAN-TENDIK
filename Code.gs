@@ -19,11 +19,40 @@ const STAFF_14 = [
   "Alpisah, S.Pd."
 ];
 
+function jsonResponse_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
 function doGet(e) {
-  return HtmlService.createHtmlOutputFromFile("index")
-    .setTitle("Daftar Hadir Pendidik & Tendik - SDI Hidayatullah Taman Hudaya")
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
-    .addMetaTag("viewport", "width=device-width, initial-scale=1");
+  return jsonResponse_({
+    ok: true,
+    message: "Server Absensi SDI Hidayatullah Taman Hudaya aktif.",
+    staffList: STAFF_14,
+    settings: getSettingsMap_(),
+    records: getAllAttendanceRows_()
+  });
+}
+
+function doPost(e) {
+  try {
+    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
+    const body = JSON.parse(raw);
+    const action = body.action || "";
+    const payload = body.payload || {};
+
+    if (action === "login") return jsonResponse_(apiLogin_(payload));
+    if (action === "changePassword") return jsonResponse_(apiChangeTeacherPassword_(payload));
+    if (action === "getDashboard") return jsonResponse_(apiGetDashboardData_(payload));
+    if (action === "recordAttendance") return jsonResponse_(apiRecordAttendance_(payload));
+    if (action === "deleteAttendance") return jsonResponse_(apiDeleteAttendance_(payload));
+    if (action === "saveSettings") return jsonResponse_(apiSaveSettings_(payload));
+
+    return jsonResponse_({ ok: false, message: "Aksi tidak dikenali: " + action });
+  } catch (err) {
+    return jsonResponse_({ ok: false, message: "Error server: " + err.message });
+  }
 }
 
 function getSheets_() {
@@ -188,7 +217,7 @@ function getAllAttendanceRows_() {
   return list;
 }
 
-function apiLogin(payload) {
+function apiLogin_(payload) {
   const mode = (payload && payload.mode) || "guru";
   const pass = String((payload && payload.password) || "").trim();
 
@@ -227,7 +256,7 @@ function apiLogin(payload) {
   };
 }
 
-function apiChangeTeacherPassword(payload) {
+function apiChangeTeacherPassword_(payload) {
   const officialName = resolveOfficialStaffName_(payload && payload.name);
   if (!officialName) {
     return { ok: false, message: "Nama guru/tendik tidak ditemukan." };
@@ -264,7 +293,7 @@ function apiChangeTeacherPassword(payload) {
   return { ok: true, message: "Password berhasil diperbarui." };
 }
 
-function apiGetDashboardData(payload) {
+function apiGetDashboardData_(payload) {
   const isAdmin = payload && payload.role === "admin" && String(payload.adminPin || "") === ADMIN_PIN;
   return {
     ok: true,
@@ -275,7 +304,7 @@ function apiGetDashboardData(payload) {
   };
 }
 
-function apiRecordAttendance(payload) {
+function apiRecordAttendance_(payload) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -374,7 +403,7 @@ function apiRecordAttendance(payload) {
   }
 }
 
-function apiDeleteAttendance(payload) {
+function apiDeleteAttendance_(payload) {
   if (!payload || payload.role !== "admin" || String(payload.adminPin || "") !== ADMIN_PIN) {
     return { ok: false, message: "Hanya Admin yang dapat menghapus data kehadiran." };
   }
@@ -405,7 +434,7 @@ function apiDeleteAttendance(payload) {
   }
 }
 
-function apiSaveSettings(payload) {
+function apiSaveSettings_(payload) {
   if (!payload || payload.role !== "admin" || String(payload.adminPin || "") !== ADMIN_PIN) {
     return { ok: false, message: "Hanya Admin yang dapat mengubah pengaturan sekolah." };
   }
