@@ -37,7 +37,7 @@
       </div>
       <p class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700 text-center">SDI Hidayatullah Taman Hudaya</p>
       <h1 class="text-lg sm:text-xl font-extrabold text-blue-950 text-center mt-0.5">Daftar Hadir Pendidik &amp; Tendik</h1>
-      <p class="text-xs text-slate-500 text-center mt-1 mb-4">14 Personel • Jam Otomatis • Tanpa GPS • HP &amp; Laptop</p>
+      <p class="text-xs text-slate-500 text-center mt-1 mb-4">14 Personel • Jam Manual • Tanpa GPS • HP &amp; Laptop</p>
 
       <div class="grid grid-cols-2 gap-1.5 p-1 bg-sky-50 rounded-2xl border border-sky-200 mb-4">
         <button type="button" id="tabModeGuru" onclick="setLoginMode('guru')" class="py-2 rounded-xl text-xs font-extrabold bg-blue-800 text-white shadow">👩‍🏫 Masuk Guru / Tendik</button>
@@ -109,11 +109,11 @@
       <section class="bg-white rounded-3xl shadow-md border border-sky-200 p-5 sm:p-7">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-5">
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-blue-950">Absensi Otomatis (Tanpa GPS)</h2>
-            <p class="text-xs text-slate-500">Jam kedatangan &amp; kepulangan terisi otomatis saat disimpan. Klik simpan kembali saat pulang untuk mengisi jam pulang otomatis.</p>
+            <h2 class="text-base sm:text-lg font-extrabold text-blue-950">Absensi Manual (Tanpa GPS)</h2>
+            <p class="text-xs text-slate-500">Isi jam kedatangan dan jam kepulangan secara manual sesuai waktu kehadiran.</p>
           </div>
-          <span id="liveClockBadge" class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-extrabold text-blue-950">
-            🕒 --:--
+          <span id="liveDateBadge" class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-extrabold text-blue-950">
+            📅 ----/--/--
           </span>
         </div>
 
@@ -150,20 +150,20 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-4 p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-sky-50/70 border border-sky-200">
             <div>
-              <span class="block text-[11px] font-bold text-slate-500">Jam Kedatangan (Otomatis)</span>
-              <span id="previewTimeIn" class="text-base font-extrabold text-blue-950">--:--</span>
+              <label for="absenTimeIn" class="block text-xs font-extrabold text-blue-950 mb-1">Jam Kedatangan (Manual)</label>
+              <input type="time" id="absenTimeIn" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-white text-sm font-extrabold text-blue-950 focus:outline-none focus:ring-2 focus:ring-sky-500" />
             </div>
             <div>
-              <span class="block text-[11px] font-bold text-slate-500">Jam Kepulangan (Otomatis)</span>
-              <span id="previewTimeOut" class="text-base font-extrabold text-emerald-700">--:--</span>
+              <label for="absenTimeOut" class="block text-xs font-extrabold text-emerald-900 mb-1">Jam Kepulangan (Manual)</label>
+              <input type="time" id="absenTimeOut" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-white text-sm font-extrabold text-emerald-700 focus:outline-none focus:ring-2 focus:ring-sky-500" />
             </div>
           </div>
 
           <div class="flex justify-end">
             <button type="submit" id="saveAbsenBtn" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-r from-blue-800 to-sky-600 hover:from-blue-900 hover:to-sky-700 text-white font-extrabold text-sm shadow-md transition">
-              ✅ Catat Kehadiran Otomatis
+              ✅ Simpan Kehadiran
             </button>
           </div>
         </form>
@@ -202,7 +202,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-blue-950">📊 Dashboard Otomatis Admin (14 Pendidik &amp; Tendik)</h2>
-            <p class="text-xs text-slate-500">Jam datang &amp; pulang bisa diedit langsung per baris lalu otomatis tersimpan ke Spreadsheet.</p>
+            <p class="text-xs text-slate-500">Jam datang &amp; pulang bisa diedit manual per baris lalu otomatis tersimpan ke Spreadsheet.</p>
           </div>
           <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow">
             🖨️ Cetak / Simpan PDF
@@ -229,7 +229,7 @@
       <section class="bg-white rounded-3xl shadow-md border border-sky-200 overflow-hidden">
         <div class="p-4 sm:p-5 bg-blue-950 text-white flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm sm:text-base font-extrabold">👥 Status Kehadiran 14 Pendidik &amp; Tendik (Edit Jam Langsung)</h3>
+            <h3 class="text-sm sm:text-base font-extrabold">👥 Status Kehadiran 14 Pendidik &amp; Tendik (Edit Jam Manual)</h3>
             <p id="adminDateSubtitle" class="text-xs text-sky-200">-</p>
           </div>
           <div id="adminCountsBadges" class="flex flex-wrap gap-2 text-xs font-extrabold"></div>
@@ -282,7 +282,7 @@
 
   <script>
     // TEMPEL WEB APP URL DARI GOOGLE APPS SCRIPT DI BAWAH INI:
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzlg1PbXdyPTehy4a8FIlWPrf3qghG5ctX6mqZhFHxXuaCJ5GK28F54lBvPwNH0yVu-/exec";
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwi2uNZTyLGozwGbkHCmgauthSi1P5_PBe27zbiKdueuJ3zt8zRhblh47t1RMUaxbkY/exec";
 
     const STAFF_14 = [
       "Naily Magfiroh, S.Pd., Gr.",
@@ -322,7 +322,7 @@
     let loginMode = "guru";
 
     function normKey(s) {
-      return String(s || "").toLowerCase().replace(/[\u2018\u2019`\u00b4']/g, "").replace(/[^a-z0-9]/g, "");
+      return String(s || "").toLowerCase().replace(/[‘’`´']/g, "").replace(/[^a-z0-9]/g, "");
     }
 
     function esc(s) {
@@ -365,23 +365,6 @@
         return `${y}-${m}-${d}`;
       } catch (e) {
         return new Date().toISOString().slice(0, 10);
-      }
-    }
-
-    function getNowTimeStr() {
-      try {
-        const parts = new Intl.DateTimeFormat("id-ID", {
-          timeZone: "Asia/Makassar",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false
-        }).formatToParts(new Date());
-        const h = (parts.find(p => p.type === "hour")?.value || "07").padStart(2, "0");
-        const m = (parts.find(p => p.type === "minute")?.value || "00").padStart(2, "0");
-        return `${h}:${m}`;
-      } catch (e) {
-        const n = new Date();
-        return `${String(n.getHours()).padStart(2, "0")}:${String(n.getMinutes()).padStart(2, "0")}`;
       }
     }
 
@@ -495,6 +478,7 @@
 
       const todayKey = getTodayDateKey();
       document.getElementById("absenDate").value = todayKey;
+      document.getElementById("liveDateBadge").textContent = `📅 ${todayKey}`;
       document.getElementById("adminDateFilter").value = todayKey;
 
       const [yy, mm] = todayKey.split("-");
@@ -510,7 +494,7 @@
         absenNameInput.value = session.name;
       }
 
-      updatePreviewTimes();
+      fillFormFromExistingRecord();
       renderTodayTable();
       if (isAdmin) {
         switchView("admin");
@@ -546,19 +530,22 @@
       }
     }
 
-    function updatePreviewTimes() {
+    function fillFormFromExistingRecord() {
       const todayKey = getTodayDateKey();
       const targetName = document.getElementById("absenName").value.trim() || session.name;
       const existing = session.records.find(
         r => r.dateKey === todayKey && normKey(r.name) === normKey(targetName)
       );
 
-      if (existing && (existing.timeIn || existing.timeOut)) {
-        document.getElementById("previewTimeIn").textContent = existing.timeIn || "--:--";
-        document.getElementById("previewTimeOut").textContent = existing.timeOut || (existing.timeIn ? `Otomatis ${getNowTimeStr()}` : "--:--");
+      if (existing) {
+        if (existing.role) document.getElementById("absenRole").value = existing.role;
+        if (existing.status) document.getElementById("absenStatus").value = existing.status;
+        document.getElementById("absenNote").value = existing.note || "";
+        document.getElementById("absenTimeIn").value = existing.timeIn || "";
+        document.getElementById("absenTimeOut").value = existing.timeOut || "";
       } else {
-        document.getElementById("previewTimeIn").textContent = `Otomatis ${getNowTimeStr()}`;
-        document.getElementById("previewTimeOut").textContent = "--:--";
+        document.getElementById("absenTimeIn").value = "";
+        document.getElementById("absenTimeOut").value = "";
       }
     }
 
@@ -573,6 +560,8 @@
         adminPin: session.adminPin,
         name: document.getElementById("absenName").value.trim(),
         roleTitle: document.getElementById("absenRole").value.trim(),
+        timeIn: formatHHmm(document.getElementById("absenTimeIn").value),
+        timeOut: formatHHmm(document.getElementById("absenTimeOut").value),
         status: document.getElementById("absenStatus").value,
         note: document.getElementById("absenNote").value.trim()
       };
@@ -580,20 +569,20 @@
       try {
         const res = await runServer("recordAttendance", payload);
         btn.disabled = false;
-        btn.textContent = "✅ Catat Kehadiran Otomatis";
+        btn.textContent = "✅ Simpan Kehadiran";
 
         if (!res || !res.ok) {
           showToast((res && res.message) || "Gagal menyimpan kehadiran.");
           return;
         }
         session.records = res.records || [];
-        updatePreviewTimes();
+        fillFormFromExistingRecord();
         renderTodayTable();
         if (session.role === "admin") renderAdminView();
         showToast(res.message || "Kehadiran tersimpan.");
       } catch (err) {
         btn.disabled = false;
-        btn.textContent = "✅ Catat Kehadiran Otomatis";
+        btn.textContent = "✅ Simpan Kehadiran";
         showToast(err.message);
       }
     }
@@ -634,6 +623,7 @@
           return;
         }
         session.records = res.records || [];
+        fillFormFromExistingRecord();
         renderTodayTable();
         renderAdminView();
         showToast(`Perubahan ${staffName} (${dateKey}) tersimpan.`);
@@ -652,7 +642,7 @@
           session.staffList = res.staffList || STAFF_14;
           session.settings = res.settings || session.settings;
           session.records = res.records || [];
-          updatePreviewTimes();
+          fillFormFromExistingRecord();
           renderTodayTable();
           if (session.role === "admin") renderAdminView();
           showToast("Data diperbarui.");
@@ -720,10 +710,10 @@
               <input id="role-${safeId}" type="text" value="${esc(rec ? rec.role : "")}" placeholder="Jabatan..." class="w-32 px-2 py-1 rounded-lg border border-sky-200 text-xs font-semibold bg-white" />
             </td>
             <td class="py-2 px-2 text-center">
-              <input id="in-${safeId}" type="text" maxlength="5" value="${esc(rec ? rec.timeIn : "")}" placeholder="07:00" onchange="adminInlineSaveRow('${esc(selectedDate)}', '${esc(staffName)}')" class="w-16 px-1.5 py-1 rounded-lg border border-sky-200 text-center text-xs font-extrabold text-blue-900 bg-white" />
+              <input id="in-${safeId}" type="time" value="${esc(rec ? rec.timeIn : "")}" onchange="adminInlineSaveRow('${esc(selectedDate)}', '${esc(staffName)}')" class="px-2 py-1 rounded-lg border border-sky-200 text-center text-xs font-extrabold text-blue-900 bg-white" />
             </td>
             <td class="py-2 px-2 text-center">
-              <input id="out-${safeId}" type="text" maxlength="5" value="${esc(rec ? rec.timeOut : "")}" placeholder="13:00" onchange="adminInlineSaveRow('${esc(selectedDate)}', '${esc(staffName)}')" class="w-16 px-1.5 py-1 rounded-lg border border-sky-200 text-center text-xs font-extrabold text-emerald-700 bg-white" />
+              <input id="out-${safeId}" type="time" value="${esc(rec ? rec.timeOut : "")}" onchange="adminInlineSaveRow('${esc(selectedDate)}', '${esc(staffName)}')" class="px-2 py-1 rounded-lg border border-sky-200 text-center text-xs font-extrabold text-emerald-700 bg-white" />
             </td>
             <td class="py-2 px-2 text-center">
               <select id="st-${safeId}" onchange="adminInlineSaveRow('${esc(selectedDate)}', '${esc(staffName)}')" class="px-2 py-1 rounded-lg border border-sky-200 text-xs font-bold bg-white">
@@ -744,7 +734,7 @@
       }).join("");
 
       document.getElementById("adminDailyStatusBody").innerHTML = dailyHtml;
-      document.getElementById("adminDateSubtitle").textContent = `Tanggal Pantauan: ${selectedDate} • Ubah Jam Datang/Pulang lalu tekan Enter atau klik Simpan`;
+      document.getElementById("adminDateSubtitle").textContent = `Tanggal Pantauan: ${selectedDate} • Isi/ubah Jam Datang & Jam Pulang manual lalu klik Simpan`;
       document.getElementById("adminCountsBadges").innerHTML = `
         <span class="px-3 py-1 rounded-full bg-emerald-500 text-white">Sudah Tercatat: ${hadirCount} / ${session.staffList.length}</span>
         <span class="px-3 py-1 rounded-full bg-rose-500 text-white">Belum Absen: ${belumCount}</span>
@@ -791,6 +781,7 @@
         showToast((res && res.message) || "Dihapus.");
         if (res && res.ok) {
           session.records = res.records || [];
+          fillFormFromExistingRecord();
           renderTodayTable();
           renderAdminView();
         }
@@ -806,17 +797,7 @@
       const mSel = document.getElementById("adminMonthFilter");
       mSel.innerHTML = MONTHS_ID.map((m, i) => `<option value="${i}">${m}</option>`).join("");
 
-      document.getElementById("absenName").addEventListener("input", updatePreviewTimes);
-
-      setInterval(() => {
-        const clockEl = document.getElementById("liveClockBadge");
-        if (clockEl) clockEl.textContent = `🕒 ${getNowTimeStr()}`;
-        if (!document.getElementById("appShell").classList.contains("hidden")) {
-          updatePreviewTimes();
-        }
-      }, 15000);
-      const clockEl = document.getElementById("liveClockBadge");
-      if (clockEl) clockEl.textContent = `🕒 ${getNowTimeStr()}`;
+      document.getElementById("absenName").addEventListener("input", fillFormFromExistingRecord);
     }
 
     window.addEventListener("DOMContentLoaded", initPage);
