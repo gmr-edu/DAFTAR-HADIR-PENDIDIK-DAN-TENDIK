@@ -19,35 +19,22 @@ const STAFF_14 = [
   "Alpisah, S.Pd."
 ];
 
-/**
- * Formats an object as a JSON ContentService response.
- */
 function jsonResponse_(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-/**
- * Handles HTTP GET requests and returns initial staff, settings, and records.
- */
 function doGet(e) {
-  try {
-    return jsonResponse_({
-      ok: true,
-      message: "Server Absensi SDI Hidayatullah Taman Hudaya aktif.",
-      staffList: STAFF_14,
-      settings: getSettingsMap_(),
-      records: getAllAttendanceRows_()
-    });
-  } catch (err) {
-    return jsonResponse_({ ok: false, message: "Error GET: " + err.message });
-  }
+  return jsonResponse_({
+    ok: true,
+    message: "Server Absensi SDI Hidayatullah Taman Hudaya aktif.",
+    staffList: STAFF_14,
+    settings: getSettingsMap_(),
+    records: getAllAttendanceRows_()
+  });
 }
 
-/**
- * Handles HTTP POST requests and routes actions to API handlers.
- */
 function doPost(e) {
   try {
     const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
@@ -68,9 +55,6 @@ function doPost(e) {
   }
 }
 
-/**
- * Initializes and retrieves required Google Sheets tabs.
- */
 function getSheets_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
 
@@ -114,9 +98,6 @@ function getSheets_() {
   return { ss, hadirSheet, authSheet, cfgSheet };
 }
 
-/**
- * Normalizes a string to alphanumeric lowercase for comparison.
- */
 function normalizeNameKey_(str) {
   return String(str || "")
     .toLowerCase()
@@ -124,9 +105,6 @@ function normalizeNameKey_(str) {
     .replace(/[^a-z0-9]/g, "");
 }
 
-/**
- * Matches user input against the official 14 staff list.
- */
 function resolveOfficialStaffName_(inputName) {
   const raw = String(inputName || "").trim();
   if (!raw) return "";
@@ -142,9 +120,6 @@ function resolveOfficialStaffName_(inputName) {
   return match || "";
 }
 
-/**
- * Builds a map of normalized staff keys to passwords.
- */
 function getTeacherPasswordMap_() {
   const { authSheet } = getSheets_();
   const map = {};
@@ -166,9 +141,6 @@ function getTeacherPasswordMap_() {
   return map;
 }
 
-/**
- * Retrieves school settings from the Pengaturan sheet.
- */
 function getSettingsMap_() {
   const { cfgSheet } = getSheets_();
   const settings = {
@@ -189,9 +161,6 @@ function getSettingsMap_() {
   return settings;
 }
 
-/**
- * Formats a date value or string into YYYY-MM-DD.
- */
 function formatCellDate_(val) {
   if (!val) return "";
   if (Object.prototype.toString.call(val) === "[object Date]" && !isNaN(val.getTime())) {
@@ -202,26 +171,19 @@ function formatCellDate_(val) {
   return m ? m[1] : s;
 }
 
-/**
- * Normalizes a manual time string into HH:mm (or empty string if blank).
- */
 function formatCellTime_(val) {
-  if (val === null || val === undefined) return "";
+  if (!val) return "";
   if (Object.prototype.toString.call(val) === "[object Date]" && !isNaN(val.getTime())) {
     return Utilities.formatDate(val, TZ_NAME, "HH:mm");
   }
   const s = String(val).trim();
-  if (!s) return "";
-  const m = s.match(/^(\d{1,2}):(\d{2})/);
+  const m = s.match(/^(\d{1,2}):(\d{1,2})/);
   if (!m) return s;
   const hh = Math.min(23, Math.max(0, parseInt(m[1], 10)));
   const mm = Math.min(59, Math.max(0, parseInt(m[2], 10)));
   return String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0");
 }
 
-/**
- * Returns the Indonesian day name for a YYYY-MM-DD date string.
- */
 function getDayNameIndo_(dateStr) {
   const parts = String(dateStr || "").split("-");
   if (parts.length !== 3) return "";
@@ -230,9 +192,6 @@ function getDayNameIndo_(dateStr) {
   return days[dt.getDay()] || "";
 }
 
-/**
- * Reads all attendance rows from the Absensi sheet.
- */
 function getAllAttendanceRows_() {
   const { hadirSheet } = getSheets_();
   const lastRow = hadirSheet.getLastRow();
@@ -259,9 +218,6 @@ function getAllAttendanceRows_() {
   return list;
 }
 
-/**
- * Authenticates admin or staff login requests.
- */
 function apiLogin_(payload) {
   const mode = (payload && payload.mode) || "guru";
   const pass = String((payload && payload.password) || "").trim();
@@ -301,9 +257,6 @@ function apiLogin_(payload) {
   };
 }
 
-/**
- * Updates a teacher's password in Akun_Guru after verifying old password.
- */
 function apiChangeTeacherPassword_(payload) {
   const officialName = resolveOfficialStaffName_(payload && payload.name);
   if (!officialName) {
@@ -341,9 +294,6 @@ function apiChangeTeacherPassword_(payload) {
   return { ok: true, message: "Password berhasil diperbarui." };
 }
 
-/**
- * Returns dashboard records and settings.
- */
 function apiGetDashboardData_(payload) {
   const isAdmin = payload && payload.role === "admin" && String(payload.adminPin || "") === ADMIN_PIN;
   return {
@@ -355,10 +305,6 @@ function apiGetDashboardData_(payload) {
   };
 }
 
-/**
- * Records or updates attendance using strictly manual arrival and departure times
- * (never generating automatic clock times).
- */
 function apiRecordAttendance_(payload) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -407,13 +353,15 @@ function apiRecordAttendance_(payload) {
       }
     }
 
-    // Strictly use manually provided timeIn and timeOut without any automatic clock fallback
+    // Selalu gunakan input manual (tidak mengisi jam secara otomatis)
     let finalTimeIn = payload.timeIn !== undefined ? formatCellTime_(payload.timeIn) : existing.timeIn;
     let finalTimeOut = payload.timeOut !== undefined ? formatCellTime_(payload.timeOut) : existing.timeOut;
+    let infoKet = "jam manual";
 
-    if (status !== "Hadir" && payload.timeIn === undefined && payload.timeOut === undefined) {
+    if (status !== "Hadir") {
       finalTimeIn = "";
       finalTimeOut = "";
+      infoKet = "status " + status;
     }
 
     const rowValues = [
@@ -436,7 +384,7 @@ function apiRecordAttendance_(payload) {
 
     return {
       ok: true,
-      message: officialName + " (" + status + ") berhasil tersimpan.",
+      message: officialName + " (" + infoKet + ") berhasil tersimpan.",
       records: getAllAttendanceRows_()
     };
   } finally {
@@ -444,9 +392,6 @@ function apiRecordAttendance_(payload) {
   }
 }
 
-/**
- * Deletes attendance rows matching the specified date and name (Admin only).
- */
 function apiDeleteAttendance_(payload) {
   if (!payload || payload.role !== "admin" || String(payload.adminPin || "") !== ADMIN_PIN) {
     return { ok: false, message: "Hanya Admin yang dapat menghapus data kehadiran." };
@@ -478,9 +423,6 @@ function apiDeleteAttendance_(payload) {
   }
 }
 
-/**
- * Saves school configuration settings (Admin only).
- */
 function apiSaveSettings_(payload) {
   if (!payload || payload.role !== "admin" || String(payload.adminPin || "") !== ADMIN_PIN) {
     return { ok: false, message: "Hanya Admin yang dapat mengubah pengaturan sekolah." };
